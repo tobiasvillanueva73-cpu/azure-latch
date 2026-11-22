@@ -2,139 +2,246 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Azure Latch — La Película</title>
-  <meta name="description" content="Azure Latch: 16 clubes, 3 episodios, un solo campeón. Sitio oficial estilo película.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Mundial de Ligas · Azure Latch. 8 ligas, 16 clubes, 6 vs. 6, un solo campeón.">
+  <title>AZURE LATCH — MUNDIAL DE LIGAS</title>
+
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang@200,400,700,800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/movie.css">
 </head>
 <body>
-  <!-- ══ Header ══ -->
-  <header class="top-header">
-    <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">☰</button>
-    <a class="mini-logo" href="#top"><span>AZURE</span> LATCH</a>
-    <nav class="top-links" id="top-links"></nav>
+
+  <!-- ══ PRELOADER ═══════════════════════════════════════════ -->
+  <div id="preloader">
+    <p class="preloader-logo">
+      <span class="preloader-logo__spin">
+        <span class="preloader-logo__face preloader-logo__face--front"><b>AL</b></span>
+        <span class="preloader-logo__face preloader-logo__face--back"><b>AL</b></span>
+      </span>
+    </p>
+    <p class="preloader-count"><span id="preloader-num">0</span><i>%</i></p>
+    <p class="preloader-label">MUNDIAL DE LIGAS · CARGANDO</p>
+  </div>
+
+  <!-- ══ TRANSICIÓN DE PÁGINA (3 paneles) ═══════════════════ -->
+  <div id="transition-bg" aria-hidden="true">
+    <div class="transition-bg-item transition-bg-item--pink"><span class="transition-bg-item__label"></span></div>
+    <div class="transition-bg-item transition-bg-item--blue"><span class="transition-bg-item__label"></span></div>
+    <div class="transition-bg-item transition-bg-item--green"><span class="transition-bg-item__label"></span></div>
+  </div>
+
+  <!-- ══ CAPAS GLOBALES ═════════════════════════════════════ -->
+  <canvas id="c" aria-hidden="true"></canvas>
+  <canvas id="c-noise" aria-hidden="true"></canvas>
+
+  <!-- ══ HEADER / DRAWER ════════════════════════════════════ -->
+  <header id="header">
+    <a class="mini-logo" href="#top" data-transition data-label="TOP"><span>AZURE</span> LATCH</a>
+    <button type="button" id="drawer-btn" class="drawer-btn" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú">
+      <span class="drawer-btn__label">MENU</span>
+      <span class="drawer-btn__line" aria-hidden="true"></span>
+      <span class="drawer-btn__line" aria-hidden="true"></span>
+    </button>
+    <nav id="nav" class="g-nav" aria-label="Navegación principal">
+      <p class="g-nav-kicker">NAVEGACIÓN / MUNDIAL 2026</p>
+      <div id="nav-groups" class="g-nav-groups"></div>
+      <div id="nav-socials" class="g-nav-socials"></div>
+    </nav>
   </header>
 
-  <!-- ══ Nav lateral ══ -->
-  <aside class="side-nav" id="side-nav"></aside>
+  <!-- ══ CONTENIDO ══════════════════════════════════════════ -->
+  <main id="main">
 
-  <!-- ══ Contenido ══ -->
-  <div class="content">
     <!-- HERO -->
-    <section class="hero" id="top">
-      <div class="hero-inner">
-        <div class="hero-kicker" id="hero-kicker"></div>
-        <h1 class="hero-logo" id="hero-logo"></h1>
-        <p class="hero-tag" id="hero-tag"></p>
-        <div class="hero-date" id="hero-date"></div>
-        <div class="hero-cta">
-          <a class="btn" href="#episode">▶ VER EPISODIOS</a>
-          <a class="btn ghost" href="#character">PERSONAJES</a>
-          <a class="btn ghost" href="#ticket">ENTRADAS</a>
+    <section id="top" class="hero">
+      <h1 class="hero-logo"><span>AZURE</span><i>LATCH</i></h1>
+
+      <div id="visual-container" class="pc hero-visual"></div>
+
+      <p class="hero-sp-image sp"><span class="sp-symbol">AL</span></p>
+
+      <p class="roadshow">2026 · ESTRENO MUNDIAL</p>
+
+      <div class="hero-side">
+        <p class="hero-eyebrow" id="hero-eyebrow"></p>
+        <h2 class="hero-title" id="hero-title"></h2>
+        <p class="hero-tagline" id="hero-tagline"></p>
+        <div class="hero-actions">
+          <a href="#clubes" class="btn primary" data-transition data-label="CLUBES" data-magnetic>VER CLUBES</a>
+          <a href="#clasificacion" class="btn ghost" data-transition data-label="CLASIFICACIÓN" data-magnetic>CLASIFICACIÓN</a>
+          <a href="#participar" class="btn ghost" data-transition data-label="PARTICIPAR" data-magnetic>PARTICIPAR</a>
         </div>
+        <div class="hero-meta" id="hero-meta"></div>
       </div>
-      <div class="scroll-cue">SCROLL ↓</div>
+
+      <div class="scroll-cue"><span>SCROLL</span><i></i></div>
     </section>
 
-    <div class="marquee"><div id="marquee-text"></div></div>
+    <!-- MARQUEE / BANDAS ARRASTRABLES -->
+    <div class="bands" id="bands" aria-hidden="true"></div>
 
-    <!-- EPISODIOS -->
-    <section id="episode">
+    <!-- FORMATO -->
+    <section id="formato" class="section section-format">
       <div class="section-head reveal">
-        <div class="num">01 / SPECIAL</div>
-        <h2>EPISODE <em>GUIDE</em></h2>
-        <p>Tres historias conectadas. Tocá cualquier tarjeta para leer la sinopsis completa.</p>
+        <p class="sec-num">01 / FORMATO</p>
+        <h2 class="contents-ttl">CÓMO FUNCIONA <em>EL MUNDIAL</em></h2>
+      </div>
+      <div class="chips" id="format-chips"></div>
+      <ol class="steps" id="format-steps"></ol>
+      <p class="hint">¿Quieres que tu liga participe? Ve a <a href="#participar" data-transition data-label="PARTICIPAR">Participar</a>. Las reglas completas están en <a href="#reglas" data-transition data-label="REGLAS">Reglas</a>.</p>
+    </section>
+
+    <!-- CLUBES -->
+    <section id="clubes" class="section section-clubes">
+      <div class="section-head reveal">
+        <p class="sec-num">02 / CLUBES</p>
+        <h2 class="contents-ttl">LOS <em>16 CLUBES</em></h2>
+        <p class="sec-sub">Dos representantes por liga. Dieciséis historias compitiendo por el mismo trono.</p>
+      </div>
+      <div class="club-filters reveal" id="club-filters"></div>
+      <div class="club-grid" id="club-grid"></div>
+    </section>
+
+    <!-- FASES / ELIMINATORIAS -->
+    <section id="fases" class="section section-fases">
+      <div class="section-head reveal">
+        <p class="sec-num">03 / ELIMINATORIAS</p>
+        <h2 class="contents-ttl">EL CAMINO <em>A LA GLORIA</em></h2>
+        <p class="sec-sub">Tres episodios. Una eliminación directa. Tocá una fase para leer su historia.</p>
       </div>
       <div class="ep-grid" id="ep-grid"></div>
-    </section>
-
-    <!-- PELÍCULA / MEDIA -->
-    <section id="movie">
-      <div class="section-head reveal">
-        <div class="num">02 / MEDIA</div>
-        <h2>MOVIE <em>&amp; CLIPS</em></h2>
-        <p>Tráileres, momentos de la liga y todo el material audiovisual.</p>
+      <div class="bracket-wrap reveal">
+        <p class="bracket-title">CUADRO DEL TORNEO</p>
+        <div class="bracket" id="bracket"></div>
       </div>
-      <div class="video-grid" id="video-grid"></div>
     </section>
 
     <!-- NOTICIAS -->
-    <section id="news">
+    <section id="noticias" class="section section-news">
       <div class="section-head reveal">
-        <div class="num">03 / NEWS</div>
-        <h2>ÚLTIMAS <em>NOTICIAS</em></h2>
+        <p class="sec-num">04 / NEWS</p>
+        <h2 class="contents-ttl">ÚLTIMAS <em>NOTICIAS</em></h2>
       </div>
       <div class="news-list" id="news-list"></div>
     </section>
 
     <!-- INTRODUCCIÓN -->
-    <section class="intro" id="introduction">
+    <section id="introduccion" class="section intro-section">
+      <div class="intro-bands" id="intro-bands" aria-hidden="true"></div>
       <div class="section-head reveal">
-        <div class="num">04 / INTRODUCTION</div>
-        <h2>QUÉ ES <em>AZURE LATCH</em></h2>
+        <p class="sec-num">05 / INTRODUCTION</p>
+        <h2 class="contents-ttl intro">INTRO<br>DUCTION</h2>
       </div>
-      <p class="intro-lead reveal" id="intro-lead"></p>
-      <div class="ep-logos" id="ep-logos"></div>
-      <div class="intro-cols" id="intro-cols"></div>
-      <div class="illustration reveal"><span>AZURE LATCH / 2026</span></div>
+      <div class="intro-content">
+        <p class="intro-lead reveal" id="intro-lead"></p>
+        <div class="intro-logos reveal" id="intro-logos"></div>
+        <div class="intro-cols" id="intro-cols"></div>
+        <p class="intro-outro reveal">Un torneo. Todos los clubes. Una corona.<i>――</i></p>
+      </div>
     </section>
 
-    <!-- CAST / STAFF -->
-    <section id="cast">
+    <!-- CLASIFICACIÓN -->
+    <section id="clasificacion" class="section section-table">
       <div class="section-head reveal">
-        <div class="num">05 / CAST &amp; STAFF</div>
-        <h2>QUIÉNES <em>ESTÁN</em></h2>
-        <p>Los personajes que hacen vivir la liga y el equipo detrás de la película.</p>
+        <p class="sec-num">06 / CLASIFICACIÓN</p>
+        <h2 class="contents-ttl">RENDIMIENTO <em>GENERAL</em></h2>
       </div>
-      <div class="cast-grid" id="cast-grid"></div>
-      <div class="staff-table" id="staff-table"></div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead><tr><th>#</th><th>CLUB</th><th>PTS</th><th>G</th><th>A</th><th>DEF</th><th>ATA</th><th>VALOR</th></tr></thead>
+          <tbody id="ranking-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">La clasificación se actualiza con los resultados registrados por la organización.</p>
     </section>
 
-    <!-- PERSONAJES -->
-    <section id="character">
+    <!-- PARTIDOS -->
+    <section id="partidos" class="section section-matches">
       <div class="section-head reveal">
-        <div class="num">06 / CHARACTER</div>
-        <h2>LOS <em>PERSONAJES</em></h2>
-        <p>Filtrá por episodio y tocá un personaje para ver sus estadísticas.</p>
+        <p class="sec-num">07 / PARTIDOS</p>
+        <h2 class="contents-ttl">RESULTADOS <em>Y PARTIDOS</em></h2>
       </div>
-      <div class="char-tabs" id="char-tabs"></div>
-      <div class="char-grid" id="char-grid"></div>
+      <div class="match-grid" id="match-grid"></div>
     </section>
 
-    <!-- MÚSICA -->
-    <section id="music">
+    <!-- JUGADORES -->
+    <section id="jugadores" class="section section-players">
       <div class="section-head reveal">
-        <div class="num">07 / MUSIC</div>
-        <h2>BANDA <em>SONORA</em></h2>
-        <p>Las canciones que acompañan cada episodio.</p>
+        <p class="sec-num">08 / ESTADÍSTICAS</p>
+        <h2 class="contents-ttl">EL TALENTO <em>DECIDE</em></h2>
+        <div class="filters" id="player-filters">
+          <input id="player-search" type="search" placeholder="Buscar jugador..." aria-label="Buscar jugador" autocomplete="off">
+          <div class="filter-tabs" id="stat-filter"></div>
+        </div>
       </div>
-      <div class="song-list" id="song-list"></div>
+      <div class="player-grid" id="player-grid"></div>
     </section>
 
-    <!-- ENTRADAS -->
-    <section id="ticket">
+    <!-- PREMIOS -->
+    <section id="premios" class="section awards">
       <div class="section-head reveal">
-        <div class="num">08 / TICKET</div>
-        <h2>ENTRADAS <em>2026</em></h2>
-        <p>Elegí cómo querés vivir Azure Latch.</p>
+        <p class="sec-num">09 / PREMIOS</p>
+        <h2 class="contents-ttl">PREMIOS <em>DEL MUNDIAL</em></h2>
       </div>
-      <div class="ticket-grid" id="ticket-grid"></div>
+      <div class="award-grid" id="award-grid"></div>
+    </section>
+
+    <!-- PARTICIPAR -->
+    <section id="participar" class="section section-form">
+      <div class="section-head reveal">
+        <p class="sec-num">10 / PARTICIPAR</p>
+        <h2 class="contents-ttl">ÚNETE <em>AL MUNDIAL</em></h2>
+      </div>
+      <p class="hint">Tu liga necesita al menos <b>200 miembros</b> para competir. Hay cupo para un máximo de <b>8 ligas</b>, cada una con 2 clubes representantes.</p>
+      <form class="part-form reveal" id="part-form" novalidate>
+        <label>NOMBRE DE TU LIGA<input id="p-liga" type="text" placeholder="Nombre de tu liga" maxlength="60" required autocomplete="off"></label>
+        <label>INVITACIÓN DE DISCORD<input id="p-link" type="url" placeholder="https://discord.gg/tuliga" required autocomplete="off"></label>
+        <label>TU USUARIO DE DISCORD<input id="p-contacto" type="text" placeholder="usuario" maxlength="60" autocomplete="off"></label>
+        <button class="btn primary" id="p-btn" type="submit" data-magnetic>ANALIZAR Y ENVIAR</button>
+        <div id="p-result" role="status" aria-live="polite"></div>
+        <p class="part-note">Usa una invitación <b>permanente</b> (sin vencimiento). El conteo de Discord es aproximado.</p>
+      </form>
+    </section>
+
+    <!-- REGLAS -->
+    <section id="reglas" class="section section-rules">
+      <div class="section-head reveal">
+        <p class="sec-num">11 / REGLAS</p>
+        <h2 class="contents-ttl">REGLAS <em>DEL MUNDIAL</em></h2>
+      </div>
+      <p class="hint"><b>8 LIGAS. 16 CLUBES. 6 VS. 6. UN SOLO CAMPEÓN.</b></p>
+      <div class="award-grid" id="rules-grid"></div>
+    </section>
+
+    <!-- CAMPEÓN -->
+    <section id="campeon" class="champion">
+      <div class="champion-icon">♛</div>
+      <p class="eyebrow">EL TRONO ESPERA</p>
+      <h2>¿QUIÉN SERÁ<br><em>EL CAMPEÓN?</em></h2>
+      <p>Un torneo. Todos los clubes. Una corona.</p>
+      <a href="#top" class="btn primary" data-transition data-label="TOP" data-magnetic>VOLVER AL INICIO</a>
     </section>
 
     <!-- CRÉDITOS -->
     <footer class="credits" id="credits">
-      <div class="big" id="credits-big"></div>
-      <div class="social-row" id="credits-social"></div>
-      <p class="legal" id="credits-legal"></p>
-      <a class="back" id="credits-back" href="../index.html"></a>
+      <div class="credits-big">AZURE LATCH · MUNDIAL DE LIGAS</div>
+      <div class="credits-social" id="credits-social"></div>
+      <p class="legal">PORTAL OFICIAL · MUNDIAL DE LIGAS · 2026<br>Sitio de demostración con fines visuales. Datos de torneo editables.</p>
+      <a href="../index.html" class="credits-back" data-transition data-label="PORTAL">← VOLVER AL PORTAL</a>
     </footer>
-  </div>
+  </main>
 
-  <!-- ══ Modal ══ -->
-  <div class="modal" id="modal">
+  <!-- ══ MODAL ══════════════════════════════════════════════ -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-box" id="modal-box">
-      <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
+      <button class="modal-close" id="modal-close" aria-label="Cerrar" data-magnetic>×</button>
       <div id="modal-content"></div>
+      <div class="modal-nav" id="modal-nav"></div>
     </div>
   </div>
 

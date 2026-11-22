@@ -1,30 +1,64 @@
-/* ═══════════════════════════════════════════════════════════
-   AZURE LATCH — Datos del sitio cinematográfico
-   Editá acá todos los textos. Recargá y listo.
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   MUNDIAL DE LIGAS — Datos del portal cinematográfico
+   Todo el contenido editable está acá. Recargá y listo.
+   ═══════════════════════════════════════════════════════════════════ */
 
 const LIGA = window.LigaData || { clubs: [], players: [] };
 
-window.MovieData = {
-  title: "AZURE LATCH",
-  subtitle: "LA PELÍCULA",
-  kicker: "UNA LIGA. TRES HISTORIAS. UN CAMPEÓN.",
-  tagline: "16 clubes. 3 episodios. Un solo destino: lo más alto de la tabla.",
-  date: "2026.11.06 — ESTRENO MUNDIAL",
+const clubById = id => LIGA.clubs.find(c => c.id === id) || { name: "—", color: "#5a49e9" };
+const f = (LIGA.form || { goles: 1, asistencias: 1, accionesDefensivas: .5, atajadas: 1 });
+
+const playerPts = p => {
+  const ata = p.atajadas || 0;
+  const gk = p.pos === "Portero" ? ata * 1.4 : ata;
+  const bonus = { Portero: 2, Delantero: 2, Defensa: 1, Mediocampista: 1 }[p.pos] || 0;
+  return Math.round(p.goles * f.goles + p.asist * f.asistencias + p.defensa * f.accionesDefensivas + gk + bonus);
+};
+
+const players = LIGA.players.map(p => ({ ...p, clubName: clubById(p.club).name, clubColor: clubById(p.club).color, pts: playerPts(p) }));
+
+const standings = LIGA.clubs.map((club, i) => {
+  const roster = players.filter(p => p.club === club.id);
+  return {
+    rank: i + 1,
+    club: club.name,
+    short: club.name.replace("Azure Latch ", ""),
+    color: club.color,
+    goles: roster.reduce((a, p) => a + p.goles, 0),
+    asist: roster.reduce((a, p) => a + p.asist, 0),
+    def: roster.reduce((a, p) => a + p.defensa, 0),
+    ata: roster.reduce((a, p) => a + p.atajadas, 0),
+    pts: 0
+  };
+}).map(s => ({ ...s, pts: Math.round(s.goles * f.goles + s.asist * f.asistencias + s.def * f.accionesDefensivas + s.ata * f.atajadas + ((f.posBonus || {})[s.rank] || 0)) }))
+  .sort((a, b) => b.pts - a.pts)
+  .map((s, i) => ({ ...s, rank: i + 1 }));
+
+window.MundialData = {
+  brand: "AZURE LATCH",
+  eyebrow: "MUNDIAL DE LIGAS · 2026",
+  title: "EL MUNDO<br>NECESITA UN <em>GANADOR.</em>",
+  tagline: "Las mejores ligas compiten por una sola corona. Cada club, cada jugador y cada resultado construyen la historia del Mundial.",
+  date: "2026 · ESTRENO MUNDIAL",
+  counters: [
+    { value: 8, label: "LIGAS" },
+    { value: 16, label: "CLUBES" },
+    { value: 15, label: "PARTIDOS" },
+    { value: players.length, label: "JUGADORES" }
+  ],
 
   nav: [
-    { label: "TOP", href: "#top", group: "inicio" },
-    { label: "SPECIAL", href: "#episode", group: "inicio" },
-    { label: "NEWS", href: "#news", group: "inicio" },
-    { label: "MEDIA", href: "#movie", group: "inicio" },
-    { label: "EPISODE", href: "#episode", group: "historia" },
-    { label: "MOVIE", href: "#movie", group: "historia" },
-    { label: "INTRODUCTION", href: "#introduction", group: "historia" },
-    { label: "CAST / STAFF", href: "#cast", group: "historia" },
-    { label: "CHARACTER", href: "#character", group: "historia" },
-    { label: "MUSIC", href: "#music", group: "historia" },
-    { label: "TICKET", href: "#ticket", group: "historia" },
-    { label: "CREDITS", href: "#credits", group: "historia" }
+    { label: "TOP", href: "#top", group: "PORTAL" },
+    { label: "FORMATO", href: "#formato", group: "PORTAL" },
+    { label: "CLUBES", href: "#clubes", group: "PORTAL" },
+    { label: "ELIMINATORIAS", href: "#fases", group: "PORTAL" },
+    { label: "CLASIFICACIÓN", href: "#clasificacion", group: "PORTAL" },
+    { label: "PARTIDOS", href: "#partidos", group: "PORTAL" },
+    { label: "ESTADÍSTICAS", href: "#jugadores", group: "COMPETENCIA" },
+    { label: "PREMIOS", href: "#premios", group: "COMPETENCIA" },
+    { label: "PARTICIPAR", href: "#participar", group: "COMPETENCIA" },
+    { label: "REGLAS", href: "#reglas", group: "COMPETENCIA" },
+    { label: "CAMPEÓN", href: "#campeon", group: "COMPETENCIA" }
   ],
 
   socials: [
@@ -33,158 +67,124 @@ window.MovieData = {
     { label: "X / TWITTER", href: "https://twitter.com/azure_latch" }
   ],
 
-  episodes: [
+  /* Slider principal: las tres fases del torneo */
+  slides: [
     {
-      id: "q1",
-      num: "Q1",
-      tag: "EPISODE 01 / CUARTOS DE FINAL",
-      name: "ÆLIENS",
-      title: "EL COMIENZO DE TODO",
-      art: "q1",
-      glyph: "1",
-      desc: "16 clubes entran a la arena. Solo 8 sobreviven.",
-      story: "En un mundo donde cada club tiene su propia forma de jugar, comienza la temporada más dura de Azure Latch. Los favoritos chocan contra los debutantes, las estadísticas se rompen y nadie sabe quién será el último en quedar parado. El primer golpe define el tono de toda la liga.",
-      scenes: ["El sorteo", "Primer gol", "La sorpresa", "Undefeated"],
-      stats: [
-        { k: "Clubes", v: "16" },
-        { k: "Partidos", v: "8" },
-        { k: "Clasificados", v: "8" }
-      ]
+      num: "Q1", name: "OCTAVOS", sub: "EL PRIMER GOLPE",
+      line: "16 clubes. 8 partidos. No hay segunda oportunidad.",
+      color: "#5a49e9", badge: "FASE 01 / 16 CLUBES",
+      stats: [{ k: "CLUBES", v: "16" }, { k: "PARTIDOS", v: "8" }, { k: "CLASIFICADOS", v: "8" }]
     },
     {
-      id: "q2",
-      num: "Q2",
-      tag: "EPISODE 02 / SEMIFINALES",
-      name: "4649 GIRL",
-      title: "DONDE CAEN LOS GIGANTES",
-      art: "q2",
-      glyph: "2",
+      num: "Q2", name: "SEMIFINALES", sub: "DONDE CAEN LOS GIGANTES",
+      line: "Cuatro equipos, dos llaves y una sola oportunidad.",
+      color: "#fe4972", badge: "FASE 02 / 4 CLUBES",
+      stats: [{ k: "CLUBES", v: "8" }, { k: "PARTIDOS", v: "4" }, { k: "FINALISTAS", v: "2" }]
+    },
+    {
+      num: "Q3", name: "LA FINAL", sub: "UN SOLO CAMPEÓN",
+      line: "Todo se decide en noventa minutos. El mejor club se corona.",
+      color: "#17e10a", badge: "FASE 03 / 2 CLUBES",
+      stats: [{ k: "CLUBES", v: "2" }, { k: "PARTIDOS", v: "1" }, { k: "CAMPEÓN", v: "1" }]
+    }
+  ],
+
+  /* Fases narradas estilo episodios */
+  episodes: [
+    {
+      id: "q1", num: "Q1", name: "OCTAVOS DE FINAL", tag: "01 / EL PRIMER GOLPE",
+      desc: "Los 16 clubes entran a la arena. Solo 8 sobreviven.",
+      story: "En un mundo donde cada liga tiene su propia forma de jugar, comienza el Mundial. Los favoritos chocan contra los debutantes, las estadísticas se rompen y nadie sabe quién será el último en quedar parado. El primer resultado define el tono de todo el torneo.",
+      scenes: ["El sorteo", "Primer gol", "La sorpresa", "Invicto"],
+      stats: [{ k: "CLUBES", v: "16" }, { k: "PARTIDOS", v: "8" }, { k: "CLASIFICADOS", v: "8" }]
+    },
+    {
+      id: "q2", num: "Q2", name: "SEMIFINALES", tag: "02 / DONDE CAEN LOS GIGANTES",
       desc: "Los elegidos se enfrentan. La tabla ya no perdona.",
       story: "Cuatro clubes, dos llaves y una sola oportunidad. Las semifinales revelan quién tuvo una temporada de suerte y quién construyó un equipo para ganar. Las asistencias valen oro, las atajadas cambian partidos y la posición en la cancha define cada decisión.",
       scenes: ["La noche", "Duelo táctico", "Atajada imposible", "Último pase"],
-      stats: [
-        { k: "Clubes", v: "8" },
-        { k: "Partidos", v: "4" },
-        { k: "Finalistas", v: "2" }
-      ]
+      stats: [{ k: "CLUBES", v: "8" }, { k: "PARTIDOS", v: "4" }, { k: "FINALISTAS", v: "2" }]
     },
     {
-      id: "q3",
-      num: "Q3",
-      tag: "EPISODE 03 / LA FINAL",
-      name: "NOCTURNE",
-      title: "UN SOLO CAMPEÓN",
-      art: "q3",
-      glyph: "3",
+      id: "q3", num: "Q3", name: "LA FINAL", tag: "03 / UN SOLO CAMPEÓN",
       desc: "Todo se decide en un partido. El mejor club se corona.",
       story: "La final es el momento que todos esperaban. Dos clubes, un trofeo y una temporada entera de goles, asistencias, acciones defensivas y atajadas resumida en noventa minutos. Cuando el reloj llega a cero, solo queda un nombre en la cima: el mejor club de Azure Latch.",
       scenes: ["Llegada", "Himno", "Gol decisivo", "El título"],
-      stats: [
-        { k: "Clubes", v: "2" },
-        { k: "Partidos", v: "1" },
-        { k: "Campeón", v: "1" }
-      ]
+      stats: [{ k: "CLUBES", v: "2" }, { k: "PARTIDOS", v: "1" }, { k: "CAMPEÓN", v: "1" }]
     }
   ],
 
-  videos: [
-    { label: "TRÁILER OFICIAL", glyph: "▶", href: "#episode" },
-    { label: "Q1 / CUARTOS", glyph: "▶", href: "#episode" },
-    { label: "Q2 / SEMIFINALES", glyph: "▶", href: "#episode" },
-    { label: "Q3 / LA FINAL", glyph: "▶", href: "#episode" },
-    { label: "MEJORES GOLES", glyph: "▶", href: "#movie" },
-    { label: "ATAJADAS 2026", glyph: "▶", href: "#movie" },
-    { label: "ENTREVISTAS", glyph: "▶", href: "#movie" }
-  ],
-
-  news: [
-    { date: "2026.11.20", title: "¡Se revela el cuadro completo de los 16 clubes!", href: "#episode" },
-    { date: "2026.11.17", title: "Nuevo sistema de puntos: la posición también suma.", href: "#introduction" },
-    { date: "2026.11.10", title: "Los personajes de Azure Latch ya tienen perfil oficial.", href: "#character" },
-    { date: "2026.11.06", title: "El estreno de la película está confirmado.", href: "#top" }
-  ],
-
-  intro: {
-    lead: "Lo que empezó como una liga se convirtió en una <b>historia que se vive en cada partido</b>.",
-    paragraphs: [
-      "16 clubes. Cada uno con un color, una identidad y una forma distinta de entender el juego. En Azure Latch no gana quien más corre: gana quien mejor decide.",
-      "Tres episodios recorren el camino completo —los cuartos, las semifinales y la final— hasta encontrar al único club que se lleva el título de mejor del torneo.",
-      "Goles, asistencias, acciones defensivas y atajadas. Cada número cuenta, y la posición en la cancha también. Bienvenido a la liga donde todo suma."
+  format: {
+    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "6 VS. 6", "11 JUGADORES MÁX."],
+    steps: [
+      { n: "1", t: "INSCRIPCIÓN", d: "Las ligas con al menos 200 miembros en su servidor de Discord envían su invitación en la sección Participar." },
+      { n: "2", t: "PREPARACIÓN · 2 SEMANAS", d: "Cada liga elige a sus mejores jugadores, organiza sus 2 equipos, elige capitanes y confirma las plantillas." },
+      { n: "3", t: "OCTAVOS DE FINAL", d: "Los 16 clubes se enfrentan en partidos de 6 vs. 6. Quien pierde queda eliminado." },
+      { n: "4", t: "CUARTOS DE FINAL", d: "Quedan 8 clubes." },
+      { n: "5", t: "SEMIFINALES", d: "Quedan 4 clubes." },
+      { n: "6", t: "FINAL", d: "Dos clubes, un solo campeón." }
     ]
   },
 
-  staff: [
-    { role: "Director / Creador", name: "Azure Latch" },
-    { role: " Producción", name: "Liga Oficial 2026" },
-    { role: "Sistema de puntos", name: "Goles + Asist + Defensa + Atajadas + Posición" },
-    { role: "Diseño", name: "Equipo Azure Latch" },
-    { role: "Distribución", name: "GitHub Pages" }
+  clubs: LIGA.clubs.map((c, i) => ({ ...c, seed: i + 1, short: c.name.replace("Azure Latch ", "") })),
+  players,
+  standings,
+
+  bracket: [
+    { round: "OCTAVOS", pairs: [[0, 15], [1, 14], [2, 13], [3, 12], [4, 11], [5, 10], [6, 9], [7, 8]] },
+    { round: "CUARTOS", pairs: [[0, 1], [2, 3], [4, 5], [6, 7]] },
+    { round: "SEMIFINALES", pairs: [[0, 1], [2, 3]] },
+    { round: "FINAL", pairs: [[0, 1]] }
   ],
 
-  music: [
-    { n: "01", title: "Shoot Shoot Shoot", artist: "METALVERSE · Opening", badge: "OP" },
-    { n: "02", title: "Pavilion", artist: "Elie & Nanahira · Q1", badge: "Q1" },
-    { n: "03", title: "Love Culture", artist: "Hashimero · Q1", badge: "Q1" },
-    { n: "04", title: "Ceiling City", artist: "Reol & Mizusou · Q2", badge: "Q2" },
-    { n: "05", title: "Tiny Luck", artist: "Kairi Yagi · Q3", badge: "Q3" },
-    { n: "06", title: "Changed Shampoo", artist: "Haoto · Ending", badge: "ED" }
+  matches: [
+    { id: "m1", stage: "OCTAVOS", a: 0, b: 15, sa: 4, sb: 1, status: "FINALIZADO", date: "2026.11.08", venue: "ARENA AL · 01" },
+    { id: "m2", stage: "OCTAVOS", a: 1, b: 14, sa: 2, sb: 2, status: "FINALIZADO", date: "2026.11.08", venue: "ARENA AL · 02" },
+    { id: "m3", stage: "OCTAVOS", a: 2, b: 13, sa: 3, sb: 0, status: "FINALIZADO", date: "2026.11.09", venue: "ARENA AL · 03" },
+    { id: "m4", stage: "CUARTOS", a: 4, b: 11, sa: 5, sb: 2, status: "EN JUEGO", date: "2026.11.14", venue: "ARENA AL · 04" },
+    { id: "m5", stage: "SEMIFINAL", a: 0, b: 2, sa: 0, sb: 0, status: "PROGRAMADO", date: "2026.11.20", venue: "ESTADIO CENTRAL" },
+    { id: "m6", stage: "FINAL", a: null, b: null, sa: 0, sb: 0, status: "POR DEFINIR", date: "2026.12.06", venue: "ESTADIO CENTRAL" }
   ],
 
-  tickets: [
-    {
-      name: "Pase Digital",
-      price: "AR$ 1.600",
-      note: "entrada única",
-      list: ["Acceso a la película completa", "Los 3 episodios", "Subtítulos en español", "Válido desde el estreno"],
-      href: "#movie"
-    },
-    {
-      name: "Pase de Temporada",
-      price: "AR$ 3.200",
-      note: "el más elegido",
-      list: ["Todo lo del pase digital", "Tabla de clubes en vivo", "Perfiles de personajes", "Acceso anticipado a noticias"],
-      href: "#movie"
-    },
-    {
-      name: "Edición Campeón",
-      price: "AR$ 4.900",
-      note: "limitada",
-      list: ["Todo lo anterior", "Credencial del mejor club", "Galería de instantáneas", "Nombre en los créditos"],
-      href: "#credits"
-    }
+  awards: [
+    { n: "01", tag: "ATAQUE", t: "GOLEADOR", d: "El jugador con más goles.", key: "goles" },
+    { n: "02", tag: "VISIÓN", t: "ASISTIDOR", d: "El jugador con más asistencias.", key: "asist" },
+    { n: "03", tag: "DEFENSA", t: "GUARDIÁN", d: "El jugador con más atajadas.", key: "atajadas" },
+    { n: "04", tag: "IMPACTO", t: "MVP", d: "Reconocimiento al rendimiento global.", key: "pts" },
+    { n: "05", tag: "MURALLA", t: "MEJOR DEFENSOR", d: "El jugador con más acciones defensivas.", key: "defensa" }
   ],
 
-  credits: {
-    line1: "© 2026 Azure Latch. Todos los derechos reservados.",
-    line2: "Página no oficial de fans creada para la comunidad de Azure Latch.",
-    back: "← VOLVER A LA LIGA",
-    backHref: "../index.html"
-  }
+  news: [
+    { date: "2026.11.17", title: "La fase final comienza: ya hay semifinalistas definidos.", tag: "MUNDIAL" },
+    { date: "2026.11.14", title: "Las plantillas de las 8 ligas quedaron confirmadas.", tag: "LIGAS" },
+    { date: "2026.11.10", title: "El sistema de puntos del Mundial, explicado paso a paso.", tag: "REGLAS" }
+  ],
+
+  rules: [
+    { n: "01", t: "8 LIGAS", d: "Participan un máximo de 8 ligas. Cada liga debe tener al menos 200 miembros en su servidor de Discord." },
+    { n: "02", t: "16 CLUBES", d: "Cada liga tiene 2 clubes representantes. En total compiten 16 clubes." },
+    { n: "03", t: "6 VS. 6", d: "Los partidos se juegan de 6 contra 6." },
+    { n: "04", t: "11 JUGADORES", d: "Cada club puede tener un máximo de 11 jugadores, contando capitán y subcapitanes." },
+    { n: "05", t: "SELECCIÓN LIBRE", d: "Cada liga decide cómo elegir a sus mejores jugadores para formar sus dos equipos." },
+    { n: "06", t: "2 CAPITANES", d: "Cada liga tiene 2 representantes oficiales, los capitanes de sus dos equipos." },
+    { n: "07", t: "2 SEMANAS", d: "Cuando se confirmen las 8 ligas, habrá 2 semanas para seleccionar jugadores y confirmar plantillas." },
+    { n: "08", t: "UN SOLO CAMPEÓN", d: "Al terminar la preparación comienza oficialmente el Mundial de Ligas." },
+    { n: "09", t: "ELIMINATORIAS", d: "Octavos, cuartos, semifinales y final. El club que pierde queda eliminado." },
+    { n: "10", t: "3 · 1 · 0", d: "La tabla de rendimiento suma 3 puntos por victoria, 1 por empate y 0 por derrota." },
+    { n: "11", t: "PUNTOS Y VALOR", d: "Cada jugador suma puntos por sus acciones y cada club tiene un valor según sus jugadores y resultados." }
+  ],
+
+  intro: {
+    lead: "2026. Una sola corona. Dieciséis clubes.",
+    cols: [
+      "Ocho ligas. Dieciséis clubes. Seis contra seis. Un solo campeón. El Mundial de Ligas reúne a las mejores comunidades de Azure Latch en un torneo donde cada gol, cada asistencia y cada atajada construyen la historia.",
+      "Los capitanes lideran plantillas de hasta once jugadores. La preparación dura dos semanas y después no hay vuelta atrás: quien pierde, queda fuera.",
+      "El recorrido termina en una final única. Dos clubes, noventa minutos y un nombre grabado para siempre en la cima del Mundial."
+    ]
+  },
+
+  marquee: "UNA SOLA CORONA · 8 LIGAS · 16 CLUBES · 6 VS. 6 · UN SOLO CAMPEÓN · "
 };
 
-/* Personajes = jugadores definidos en js/data.js de la liga */
-window.MovieData.characters = LIGA.players.map((p, i) => {
-  const club = LIGA.clubs.find(c => c.id === p.club);
-  return {
-    id: p.id,
-    name: p.name,
-    club: club ? club.name : p.club,
-    clubColor: club ? club.color : "#2f7bff",
-    pos: p.pos,
-    glyph: p.name.slice(0, 1).toUpperCase(),
-    phrase: p.msg || "",
-    stats: [
-      { k: "Goles", v: p.goles },
-      { k: "Asist", v: p.asist },
-      { k: "Def.", v: p.defensa },
-      { k: "Atajadas", v: p.atajadas ?? p.ata ?? 0 }
-    ],
-    group: i < 8 ? "q1" : i < 12 ? "q2" : "q3"
-  };
-});
-
-window.MovieData.cast = LIGA.players.slice(0, 8).map(p => ({
-  name: p.name,
-  role: p.pos,
-  color: (LIGA.clubs.find(c => c.id === p.club) || {}).color || "#2f7bff"
-}));
+/* Helpers exportados para los módulos de UI */
+window.MundialUtils = { clubById, playerPts };
