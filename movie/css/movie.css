@@ -817,6 +817,12 @@ button { cursor: pointer; }
   font-size: 10px; font-weight: 900; letter-spacing: 1.5px; white-space: nowrap;
 }
 .admin-save:hover { box-shadow: 0 0 24px rgba(255,255,33,.35); }
+.admin-foot-actions { display: flex; gap: 8px; }
+.admin-logout {
+  padding: 12px 14px; border: 1px solid var(--line); background: none;
+  color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+}
+.admin-logout:hover { color: var(--pink); border-color: var(--pink); }
 .admin-social { position: relative; padding: 12px; margin-bottom: 10px; border: 1px solid var(--line); }
 .admin-social .admin-del { position: absolute; top: 10px; right: 10px; }
 .admin-social label { padding-right: 36px; }

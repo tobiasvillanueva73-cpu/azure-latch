@@ -38,7 +38,10 @@
     <div class="admin-body" id="admin-body"></div>
     <footer class="admin-foot">
       <span id="admin-status">Los cambios se guardan en este navegador.</span>
-      <button type="button" class="admin-save" id="admin-save">GUARDAR Y RECARGAR →</button>
+      <div class="admin-foot-actions">
+        <button type="button" class="admin-logout" id="admin-logout">SALIR</button>
+        <button type="button" class="admin-save" id="admin-save">GUARDAR Y PUBLICAR →</button>
+      </div>
     </footer>`;
   document.body.appendChild(panel);
 
@@ -51,6 +54,8 @@
   document.addEventListener('click', e => {
     if (e.target.closest('[data-admin-open]')) { e.preventDefault(); requestOpen(); }
   });
+  /* El retorno de OAuth vuelve a abrir el panel */
+  window.addEventListener('mundial:auth-ok', open);
   $('.admin-close', panel).addEventListener('click', close);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
@@ -285,8 +290,46 @@
     }
   });
 
-  $('#admin-save', panel).addEventListener('click', () => {
-    Store.write(state);
+  /* Guardado en la nube (Supabase) o en el navegador si no hay sesión */
+  async function saveCloud() {
+    const sb = window.MundialAuth && window.MundialAuth.client;
+    if (!sb) throw new Error('Sin conexión con Supabase');
+    const c = state.config;
+    const payload = {
+      clubs: state.clubs,
+      players: state.players,
+      matches: state.matches,
+      news: state.news,
+      config: {
+        eyebrow: c.eyebrow, title: c.title, tagline: c.tagline,
+        date: c.date, marquee: c.marquee,
+        socials: c.socials, colors: c.colors
+      }
+    };
+    const { error } = await sb.from('cine_state').upsert({
+      id: 'principal',
+      data: payload,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'id' });
+    if (error) throw error;
+  }
+
+  $('#admin-save', panel).addEventListener('click', async () => {
+    const btn = $('#admin-save', panel);
+    btn.disabled = true;
+    try {
+      if (window.MundialAuth && window.MundialAuth.isCloud()) await saveCloud();
+      else Store.write(state);
+      location.reload();
+    } catch (e) {
+      $('#admin-status', panel).textContent = 'Error al guardar: ' + (e.message || e);
+      btn.disabled = false;
+    }
+  });
+
+  const logout = $('#admin-logout', panel);
+  if (logout) logout.addEventListener('click', () => {
+    if (window.MundialAuth) window.MundialAuth.logout();
     location.reload();
   });
 

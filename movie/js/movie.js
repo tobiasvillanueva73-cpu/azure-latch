@@ -908,6 +908,7 @@
 
     /* Permite que la capa de datos públicos vuelva a pintar la página */
     window.MundialReload = () => {
+      renderNav();
       renderHero();
       renderClubs();
       renderFases();
