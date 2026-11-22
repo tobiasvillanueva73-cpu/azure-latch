@@ -437,7 +437,7 @@
       { c: 'yellow', t: D.marquee, dir: -1, speed: .06 },
       { c: 'pink', t: D.marquee, dir: 1, speed: .05 },
       { c: 'blue', t: 'EL MUNDO NECESITA UN GANADOR · ', dir: -1, speed: .045 },
-      { c: 'green', t: '6 VS. 6 · PIERDES, QUEDAS FUERA · ', dir: 1, speed: .055 }
+      { c: 'green', t: '5 VS. 5 · PIERDES, QUEDAS FUERA · ', dir: 1, speed: .055 }
     ];
     wrap.innerHTML = colors.map((b, i) => `
       <div class="band band--${'abcd'[i]}" data-dir="${b.dir}" data-speed="${b.speed}">
@@ -680,11 +680,24 @@
         body: `<p>${a.d}</p><p>El ganador actual de este reconocimiento es <b>${p ? p.name : 'Por definir'}</b>, de ${p ? p.clubName : '—'}, con <b>${p ? p[a.key] : 0}</b> en la categoría.</p>`
       });
     }));
-    $('#rules-grid').innerHTML = D.rules.map(r => `
-      <article class="reveal" data-rule="${+r.n - 1}" data-magnetic>
-        <span>REGLA ${r.n}</span><h3>${r.t}</h3><p>${r.d}</p>
-      </article>`).join('');
-    $$('#rules-grid article').forEach(el => el.addEventListener('click', () => openRule(+el.dataset.rule)));
+    if (!D.rules.length) {
+      $('#rules-hint').innerHTML = `<b>REGLAS EN DEFINICIÓN.</b> ${D.rulesNote.text}`;
+      $('#rules-grid').innerHTML = `
+        <article class="reveal rules-pending" id="rules-pending" data-magnetic>
+          <span>REGLAMENTO / PRÓXIMAMENTE</span>
+          <h3>${D.rulesNote.title}</h3>
+          <p>${D.rulesNote.text}</p>
+          <div class="draft-grid">${D.rulesNote.draft.map(d => `<div><b>${d.v}</b><span>${d.k}</span></div>`).join('')}</div>
+        </article>`;
+      $('#rules-pending').addEventListener('click', () => openRule(-1));
+    } else {
+      $('#rules-hint').innerHTML = '<b>8 LIGAS. 16 CLUBES. 5 VS. 5. UN SOLO CAMPEÓN.</b>';
+      $('#rules-grid').innerHTML = D.rules.map(r => `
+        <article class="reveal" data-rule="${+r.n - 1}" data-magnetic>
+          <span>REGLA ${r.n}</span><h3>${r.t}</h3><p>${r.d}</p>
+        </article>`).join('');
+      $$('#rules-grid article').forEach(el => el.addEventListener('click', () => openRule(+el.dataset.rule)));
+    }
   }
 
   /* ───────────────────────── Modal ───────────────────────────── */
@@ -778,6 +791,14 @@
         body: `<h4>NOTICIA</h4><p>${x.title}</p><p>Comunicado oficial del Mundial de Ligas Azure Latch.</p>` }) });
   }
   function openRule(i) {
+    if (i < 0 || !D.rules.length) {
+      openModal({
+        color: 'var(--blue)', kicker: 'REGLAMENTO / PRÓXIMAMENTE', title: D.rulesNote.title,
+        body: `<h4>ESTADO</h4><p>${D.rulesNote.text}</p>
+               <div class="mini-grid">${D.rulesNote.draft.map(d => `<div><b>${d.v}</b>${d.k}</div>`).join('')}</div>`
+      });
+      return;
+    }
     const r = D.rules[i];
     openModal({ color: 'var(--blue)', kicker: `REGLA ${r.n}`, title: r.t,
       body: `<h4>DETALLE</h4><p>${r.d}</p>`, collection: D.rules, index: i,

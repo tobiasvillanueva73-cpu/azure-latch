@@ -115,11 +115,11 @@ window.MundialData = {
   ],
 
   format: {
-    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "6 VS. 6", "11 JUGADORES MÁX."],
+    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "5 VS. 5", "11 JUGADORES MÁX."],
     steps: [
       { n: "1", t: "INSCRIPCIÓN", d: "Las ligas con al menos 200 miembros en su servidor de Discord envían su invitación en la sección Participar." },
       { n: "2", t: "PREPARACIÓN · 2 SEMANAS", d: "Cada liga elige a sus mejores jugadores, organiza sus 2 equipos, elige capitanes y confirma las plantillas." },
-      { n: "3", t: "OCTAVOS DE FINAL", d: "Los 16 clubes se enfrentan en partidos de 6 vs. 6. Quien pierde queda eliminado." },
+      { n: "3", t: "OCTAVOS DE FINAL", d: "Los 16 clubes se enfrentan en partidos de 5 vs. 5. Quien pierde queda eliminado." },
       { n: "4", t: "CUARTOS DE FINAL", d: "Quedan 8 clubes." },
       { n: "5", t: "SEMIFINALES", d: "Quedan 4 clubes." },
       { n: "6", t: "FINAL", d: "Dos clubes, un solo campeón." }
@@ -160,31 +160,35 @@ window.MundialData = {
     { date: "2026.11.10", title: "El sistema de puntos del Mundial, explicado paso a paso.", tag: "REGLAS" }
   ],
 
-  rules: [
-    { n: "01", t: "8 LIGAS", d: "Participan un máximo de 8 ligas. Cada liga debe tener al menos 200 miembros en su servidor de Discord." },
-    { n: "02", t: "16 CLUBES", d: "Cada liga tiene 2 clubes representantes. En total compiten 16 clubes." },
-    { n: "03", t: "6 VS. 6", d: "Los partidos se juegan de 6 contra 6." },
-    { n: "04", t: "11 JUGADORES", d: "Cada club puede tener un máximo de 11 jugadores, contando capitán y subcapitanes." },
-    { n: "05", t: "SELECCIÓN LIBRE", d: "Cada liga decide cómo elegir a sus mejores jugadores para formar sus dos equipos." },
-    { n: "06", t: "2 CAPITANES", d: "Cada liga tiene 2 representantes oficiales, los capitanes de sus dos equipos." },
-    { n: "07", t: "2 SEMANAS", d: "Cuando se confirmen las 8 ligas, habrá 2 semanas para seleccionar jugadores y confirmar plantillas." },
-    { n: "08", t: "UN SOLO CAMPEÓN", d: "Al terminar la preparación comienza oficialmente el Mundial de Ligas." },
-    { n: "09", t: "ELIMINATORIAS", d: "Octavos, cuartos, semifinales y final. El club que pierde queda eliminado." },
-    { n: "10", t: "3 · 1 · 0", d: "La tabla de rendimiento suma 3 puntos por victoria, 1 por empate y 0 por derrota." },
-    { n: "11", t: "PUNTOS Y VALOR", d: "Cada jugador suma puntos por sus acciones y cada club tiene un valor según sus jugadores y resultados." }
-  ],
+  /* El reglamento completo todavía no fue confirmado por la organización. */
+  rules: [],
+  rulesNote: {
+    title: "REGLAS EN DEFINICIÓN",
+    text: "Las reglas definitivas del Mundial de Ligas todavía no están publicadas. Esta sección se actualizará cuando la organización confirme el reglamento completo.",
+    draft: [
+      { k: "FORMATO", v: "Eliminación directa" },
+      { k: "PARTIDOS", v: "5 vs. 5" },
+      { k: "LIGAS", v: "Máximo 8" },
+      { k: "CLUBES", v: "16" }
+    ]
+  },
 
   intro: {
     lead: "2026. Una sola corona. Dieciséis clubes.",
     cols: [
-      "Ocho ligas. Dieciséis clubes. Seis contra seis. Un solo campeón. El Mundial de Ligas reúne a las mejores comunidades de Azure Latch en un torneo donde cada gol, cada asistencia y cada atajada construyen la historia.",
+      "Ocho ligas. Dieciséis clubes. Cinco contra cinco. Un solo campeón. El Mundial de Ligas reúne a las mejores comunidades de Azure Latch en un torneo donde cada gol, cada asistencia y cada atajada construyen la historia.",
       "Los capitanes lideran plantillas de hasta once jugadores. La preparación dura dos semanas y después no hay vuelta atrás: quien pierde, queda fuera.",
       "El recorrido termina en una final única. Dos clubes, noventa minutos y un nombre grabado para siempre en la cima del Mundial."
     ]
   },
 
-  marquee: "UNA SOLA CORONA · 8 LIGAS · 16 CLUBES · 6 VS. 6 · UN SOLO CAMPEÓN · "
+  marquee: "UNA SOLA CORONA · 8 LIGAS · 16 CLUBES · 5 VS. 5 · UN SOLO CAMPEÓN · "
 };
+
+/* Los datos guardados desde el panel de edición (si existen) sobrescriben los valores por defecto */
+if (window.__savedExtra && typeof window.__savedExtra === 'object') {
+  Object.assign(window.MundialData, window.__savedExtra);
+}
 
 /* Helpers exportados para los módulos de UI */
 window.MundialUtils = { clubById, playerPts };

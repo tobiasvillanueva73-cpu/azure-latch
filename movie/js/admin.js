@@ -1,0 +1,223 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Panel de edición: modifica clubes, jugadores, partidos y noticias
+   y los guarda en localStorage. Recarga la página para aplicarlos.
+   ═══════════════════════════════════════════════════════════════════ */
+(() => {
+  'use strict';
+
+  const Store = window.MundialStore;
+  if (!Store) return;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const uid = prefix => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const KEYMAP = { clubes: 'clubs', jugadores: 'players', partidos: 'matches', noticias: 'news' };
+
+  let state = Store.snapshot();
+  let tab = 'clubes';
+  let dirty = false;
+
+  /* ── Botón y panel ──────────────────────────────────────────── */
+  const toggle = document.createElement('button');
+  toggle.className = 'admin-toggle';
+  toggle.type = 'button';
+  toggle.innerHTML = '<span>⚙</span> DATOS';
+  document.body.appendChild(toggle);
+
+  const panel = document.createElement('aside');
+  panel.className = 'admin-panel';
+  panel.setAttribute('aria-hidden', 'true');
+  panel.innerHTML = `
+    <header class="admin-head">
+      <div><span>EDITAR / MUNDIAL DE LIGAS</span><h2>PANEL DE DATOS</h2></div>
+      <button class="admin-close" type="button" aria-label="Cerrar">×</button>
+    </header>
+    <nav class="admin-tabs" id="admin-tabs">
+      ${[['clubes', 'CLUBES'], ['jugadores', 'JUGADORES'], ['partidos', 'PARTIDOS'], ['noticias', 'NOTICIAS'], ['archivo', 'ARCHIVO']]
+        .map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === tab ? 'active' : ''}">${l}</button>`).join('')}
+    </nav>
+    <div class="admin-body" id="admin-body"></div>
+    <footer class="admin-foot">
+      <span id="admin-status">Los cambios se guardan en este navegador.</span>
+      <button type="button" class="admin-save" id="admin-save">GUARDAR Y RECARGAR →</button>
+    </footer>`;
+  document.body.appendChild(panel);
+
+  const open = () => { panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false'); };
+  const close = () => { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); };
+  toggle.addEventListener('click', open);
+  $('.admin-close', panel).addEventListener('click', close);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  /* ── Render por pestaña ─────────────────────────────────────── */
+  const input = (field, value, extra = '') =>
+    `<input type="text" data-field="${field}" value="${esc(value)}" ${extra}>`;
+  const numInput = (field, value) =>
+    `<input type="number" min="0" data-field="${field}" value="${esc(value)}">`;
+  const select = (field, value, options) =>
+    `<select data-field="${field}">${options.map(([v, l]) =>
+      `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+
+  const clubOptions = () => state.clubs.map((c, i) => [i, c.name]);
+  const posOptions = [['Delantero', 'Delantero'], ['Mediocampista', 'Mediocampista'], ['Defensa', 'Defensa'], ['Portero', 'Portero']];
+  const statusOptions = ['FINALIZADO', 'EN JUEGO', 'PROGRAMADO', 'POR DEFINIR'].map(x => [x, x]);
+
+  function render() {
+    const body = $('#admin-body', panel);
+    if (tab === 'clubes') {
+      body.innerHTML = `
+        <p class="admin-note">Editá nombre y color. El «VALOR» se calcula con los jugadores.</p>
+        ${state.clubs.map((c, i) => `
+          <div class="admin-card" data-kind="clubes" data-idx="${i}">
+            <div class="admin-card-head"><b>CLUB ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
+            <label>NOMBRE ${input('name', c.name)}</label>
+            <label>COLOR <input type="color" data-field="color" value="${esc(c.color || '#ffff21')}"></label>
+          </div>`).join('')}
+        <button type="button" class="admin-add" data-add="clubes">+ AGREGAR CLUB</button>`;
+    } else if (tab === 'jugadores') {
+      body.innerHTML = `
+        <p class="admin-note">El valor del jugador se recalcula automáticamente.</p>
+        ${state.players.map((p, i) => `
+          <div class="admin-card" data-kind="jugadores" data-idx="${i}">
+            <div class="admin-card-head"><b>JUGADOR ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
+            <label>NOMBRE ${input('name', p.name)}</label>
+            <label>CLUB ${select('club', p.club, state.clubs.map(c => [c.id, c.name]))}</label>
+            <label>POSICIÓN ${select('pos', p.pos, posOptions)}</label>
+            <div class="admin-grid4">
+              <label>GOLES ${numInput('goles', p.goles)}</label>
+              <label>ASIST ${numInput('asist', p.asist)}</label>
+              <label>DEF ${numInput('defensa', p.defensa)}</label>
+              <label>ATA ${numInput('atajadas', p.atajadas)}</label>
+            </div>
+            <label>FRASE ${input('msg', p.msg)}</label>
+          </div>`).join('')}
+        <button type="button" class="admin-add" data-add="jugadores">+ AGREGAR JUGADOR</button>`;
+    } else if (tab === 'partidos') {
+      body.innerHTML = `
+        <p class="admin-note">Los clubes se eligen por índice del 0 al ${state.clubs.length - 1}.</p>
+        ${state.matches.map((m, i) => `
+          <div class="admin-card" data-kind="partidos" data-idx="${i}">
+            <div class="admin-card-head"><b>PARTIDO ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
+            <label>FASE ${input('stage', m.stage)}</label>
+            <div class="admin-grid2">
+              <label>CLUB A ${select('a', m.a == null ? '' : m.a, [['', 'POR DEFINIR'], ...clubOptions()])}</label>
+              <label>CLUB B ${select('b', m.b == null ? '' : m.b, [['', 'POR DEFINIR'], ...clubOptions()])}</label>
+            </div>
+            <div class="admin-grid2">
+              <label>GOL A ${numInput('sa', m.sa)}</label>
+              <label>GOL B ${numInput('sb', m.sb)}</label>
+            </div>
+            <label>ESTADO ${select('status', m.status, statusOptions)}</label>
+            <div class="admin-grid2">
+              <label>FECHA ${input('date', m.date)}</label>
+              <label>SEDE ${input('venue', m.venue)}</label>
+            </div>
+          </div>`).join('')}
+        <button type="button" class="admin-add" data-add="partidos">+ AGREGAR PARTIDO</button>`;
+    } else if (tab === 'noticias') {
+      body.innerHTML = `
+        ${state.news.map((n, i) => `
+          <div class="admin-card" data-kind="noticias" data-idx="${i}">
+            <div class="admin-card-head"><b>NOTICIA ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
+            <label>FECHA ${input('date', n.date)}</label>
+            <label>TÍTULO ${input('title', n.title)}</label>
+            <label>ETIQUETA ${input('tag', n.tag)}</label>
+          </div>`).join('')}
+        <button type="button" class="admin-add" data-add="noticias">+ AGREGAR NOTICIA</button>`;
+    } else {
+      body.innerHTML = `
+        <p class="admin-note">Exportá una copia o pegá un JSON para restaurarlo. «Restablecer» vuelve a los datos originales.</p>
+        <div class="admin-card">
+          <button type="button" class="admin-action" id="admin-export">↓ EXPORTAR JSON</button>
+          <label>PEGAR JSON<input type="file" id="admin-file" accept=".json,application/json"></label>
+          <textarea id="admin-json" rows="8" placeholder='{"clubes":[...],"jugadores":[...]}'></textarea>
+          <button type="button" class="admin-action" id="admin-import">↑ IMPORTAR JSON</button>
+          <button type="button" class="admin-action danger" id="admin-reset">RESTABLECER DATOS ORIGINALES</button>
+        </div>`;
+      $('#admin-export', body).addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mundial-de-ligas-datos.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      $('#admin-file', body).addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        $('#admin-json', body).value = await file.text();
+      });
+      $('#admin-import', body).addEventListener('click', () => {
+        try {
+          const obj = JSON.parse($('#admin-json', body).value);
+          if (!obj || !Array.isArray(obj.clubes)) throw new Error('JSON inválido');
+          state = Object.assign(Store.snapshot(), obj);
+          dirty = true;
+          $('#admin-status', panel).textContent = 'Datos importados. Guardá y recargá para aplicarlos.';
+        } catch (err) {
+          $('#admin-status', panel).textContent = 'Error: ' + err.message;
+        }
+      });
+      $('#admin-reset', body).addEventListener('click', () => {
+        if (!confirm('¿Volver a los datos originales? Se perderán los cambios guardados.')) return;
+        Store.clear();
+        location.reload();
+      });
+    }
+  }
+
+  /* Edición de campos con delegación */
+  function bindFields() {
+    const body = $('#admin-body', panel);
+    body.addEventListener('input', e => {
+      const el = e.target;
+      const card = el.closest('.admin-card');
+      if (!card || !el.dataset.field) return;
+      const kind = KEYMAP[card.dataset.kind], idx = +card.dataset.idx;
+      let value = el.value;
+      if (el.type === 'number') value = Number(value) || 0;
+      if (['a', 'b'].includes(el.dataset.field)) value = value === '' ? null : Number(value);
+      state[kind][idx][el.dataset.field] = value;
+      dirty = true;
+    });
+  }
+
+  /* Tabs, agregar y borrar */
+  $('#admin-tabs', panel).addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    tab = b.dataset.tab;
+    $$('#admin-tabs button', panel).forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+
+  panel.addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) {
+      const kind = add.dataset.add;
+      if (kind === 'clubes') state.clubes.push({ id: uid('club'), name: 'Nuevo club', color: '#ffff21' });
+      else if (kind === 'jugadores') state.players.push({ id: uid('pj'), name: 'Nuevo jugador', club: (state.clubs[0] ? state.clubs[0].id : ''), pos: 'Delantero', goles: 0, asist: 0, defensa: 0, atajadas: 0, msg: '' });
+      else if (kind === 'partidos') state.matches.push({ id: uid('m'), stage: 'OCTAVOS', a: null, b: null, sa: 0, sb: 0, status: 'PROGRAMADO', date: '2026.12.01', venue: 'ARENA AL' });
+      else if (kind === 'noticias') state.news.push({ date: '2026.12.01', title: 'Nueva noticia', tag: 'MUNDIAL' });
+      dirty = true;
+      render();
+      return;
+    }
+    const del = e.target.closest('.admin-del');
+    if (del) {
+      const card = del.closest('.admin-card');
+      state[KEYMAP[card.dataset.kind]].splice(+card.dataset.idx, 1);
+      dirty = true;
+      render();
+    }
+  });
+
+  $('#admin-save', panel).addEventListener('click', () => {
+    Store.write(state);
+    location.reload();
+  });
+
+  bindFields();
+  render();
+})();
