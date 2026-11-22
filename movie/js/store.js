@@ -48,6 +48,7 @@
     const saved = read() || {};
     return {
       clubs: clone(saved.clubs || base.clubs || []),
+      leagues: clone(saved.leagues || (window.MundialData ? window.MundialData.leagues : []) || []),
       players: clone(saved.players || base.players || []),
       form: Object.assign({}, base.form || {}, saved.form || {}),
       matches: clone(saved.matches || (window.MundialData ? window.MundialData.matches : [])),
@@ -66,6 +67,7 @@
     const extra = {};
     if (Array.isArray(saved.matches)) extra.matches = clone(saved.matches);
     if (Array.isArray(saved.news)) extra.news = clone(saved.news);
+    if (Array.isArray(saved.leagues)) extra.leagues = clone(saved.leagues);
     if (Object.keys(extra).length) window.__savedExtra = extra;
   }
 

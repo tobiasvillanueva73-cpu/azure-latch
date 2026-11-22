@@ -518,6 +518,20 @@
       </li>`).join('');
   }
 
+  /* ───────────────────────── Ligas ───────────────────────────── */
+  function renderLeagues() {
+    const list = D.leagues || [];
+    const confirmed = list.filter(l => l.invite).length;
+    $('#leagues-sub').textContent = `${confirmed} de 8 ligas confirmadas. Las comunidades que compiten por una sola corona.`;
+    $('#league-grid').innerHTML = list.map((l, i) => `
+      <a class="league-card reveal ${l.invite ? '' : 'is-pending'}" ${l.invite ? `href="${escA(l.invite)}" target="_blank" rel="noopener"` : 'href="javascript:void(0)"'}>
+        <span class="league-n">${String(i + 1).padStart(2, '0')}</span>
+        <span class="league-name">${escA(l.name || 'LIGA ' + String(i + 1).padStart(2, '0'))}</span>
+        <span class="league-action">${l.invite ? 'UNIRSE A DISCORD ↗' : 'POR CONFIRMAR'}</span>
+      </a>`).join('');
+    observeReveals();
+  }
+
   /* ───────────────────────── Clubes ──────────────────────────── */
   function renderClubs() {
     const host = $('#club-grid');
@@ -892,6 +906,7 @@
     renderSlider();
     makeBands();
     renderFormat();
+    renderLeagues();
     renderClubs();
     renderFases();
     renderNews();
@@ -910,6 +925,7 @@
     window.MundialReload = () => {
       renderNav();
       renderHero();
+      renderLeagues();
       renderClubs();
       renderFases();
       renderNews();

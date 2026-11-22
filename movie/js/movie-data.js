@@ -50,6 +50,7 @@ window.MundialData = {
   nav: [
     { label: "TOP", href: "#top", group: "PORTAL" },
     { label: "FORMATO", href: "#formato", group: "PORTAL" },
+    { label: "LIGAS", href: "#ligas", group: "PORTAL" },
     { label: "CLUBES", href: "#clubes", group: "PORTAL" },
     { label: "ELIMINATORIAS", href: "#fases", group: "PORTAL" },
     { label: "CLASIFICACIÓN", href: "#clasificacion", group: "PORTAL" },
@@ -126,6 +127,17 @@ window.MundialData = {
       { n: "6", t: "FINAL", d: "Dos clubes, un solo campeón." }
     ]
   },
+
+  leagues: [
+    { name: "LIGA 01", invite: "https://discord.gg/2etfvNDMr" },
+    { name: "LIGA 02", invite: "https://discord.gg/prodigyleague" },
+    { name: "LIGA 03", invite: "https://discord.gg/ZEdVYxuZn" },
+    { name: "LIGA 04", invite: "https://discord.gg/PM6z2vmWK" },
+    { name: "LIGA 05", invite: "https://discord.gg/MDtY6wtrv" },
+    { name: "LIGA 06", invite: "https://discord.gg/XSjbwYaZT" },
+    { name: "LIGA 07", invite: "https://discord.gg/tbdavEYkq" },
+    { name: "LIGA 08", invite: "" }
+  ],
 
   clubs: LIGA.clubs.map((c, i) => ({ ...c, seed: i + 1, short: c.name.replace("Azure Latch ", "") })),
   players,

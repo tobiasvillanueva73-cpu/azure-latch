@@ -12,13 +12,14 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const uid = prefix => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const KEYMAP = { clubes: 'clubs', jugadores: 'players', partidos: 'matches', noticias: 'news' };
+  const KEYMAP = { clubes: 'clubs', ligas: 'leagues', jugadores: 'players', partidos: 'matches', noticias: 'news' };
 
   /* Si hay datos públicos cargados, se editan esos; si no, los locales */
   let state = (!Store.read() && window.MundialCloudData)
     ? JSON.parse(JSON.stringify(window.MundialCloudData))
     : Store.snapshot();
   state.config = Object.assign(Store.snapshot().config || {}, state.config || {});
+  state.leagues = state.leagues || [];
   let tab = 'clubes';
   let dirty = false;
 
@@ -32,7 +33,7 @@
       <button class="admin-close" type="button" aria-label="Cerrar">×</button>
     </header>
     <nav class="admin-tabs" id="admin-tabs">
-      ${[['clubes', 'CLUBES'], ['jugadores', 'JUGADORES'], ['partidos', 'RESULTADOS'], ['noticias', 'NOTICIAS'], ['config', 'CONFIGURACIÓN'], ['archivo', 'ARCHIVO']]
+      ${[['clubes', 'CLUBES'], ['ligas', 'LIGAS'], ['jugadores', 'JUGADORES'], ['partidos', 'RESULTADOS'], ['noticias', 'NOTICIAS'], ['config', 'CONFIGURACIÓN'], ['archivo', 'ARCHIVO']]
         .map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === tab ? 'active' : ''}">${l}</button>`).join('')}
     </nav>
     <div class="admin-body" id="admin-body"></div>
@@ -85,6 +86,16 @@
             <label>IMAGEN DEL CLUB (URL) ${input('logo_url', c.logo_url || '', 'placeholder="https://.../escudo.png"')}</label>
           </div>`).join('')}
         <button type="button" class="admin-add" data-add="clubes">+ AGREGAR CLUB</button>`;
+    } else if (tab === 'ligas') {
+      body.innerHTML = `
+        <p class="admin-note">Máximo 8 ligas. Dejá el link vacío para marcar una como "por confirmar".</p>
+        ${state.leagues.map((l, i) => `
+          <div class="admin-card" data-kind="ligas" data-idx="${i}">
+            <div class="admin-card-head"><b>LIGA ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
+            <label>NOMBRE ${input('name', l.name)}</label>
+            <label>INVITACIÓN DE DISCORD ${input('invite', l.invite, 'placeholder="https://discord.gg/..."')}</label>
+          </div>`).join('')}
+        <button type="button" class="admin-add" data-add="ligas">+ AGREGAR LIGA</button>`;
     } else if (tab === 'jugadores') {
       body.innerHTML = `
         <p class="admin-note">El valor del jugador se recalcula automáticamente.</p>
@@ -274,6 +285,7 @@
     if (add) {
       const kind = add.dataset.add;
       if (kind === 'clubes') state.clubes.push({ id: uid('club'), name: 'Nuevo club', color: '#ffff21' });
+      else if (kind === 'ligas') state.leagues.push({ name: 'NUEVA LIGA', invite: '' });
       else if (kind === 'jugadores') state.players.push({ id: uid('pj'), name: 'Nuevo jugador', club: (state.clubs[0] ? state.clubs[0].id : ''), pos: 'Delantero', goles: 0, asist: 0, defensa: 0, atajadas: 0, msg: '' });
       else if (kind === 'partidos') state.matches.push({ id: uid('m'), stage: 'OCTAVOS', a: null, b: null, sa: 0, sb: 0, status: 'PROGRAMADO', date: '2026.12.01', venue: 'ARENA AL' });
       else if (kind === 'noticias') state.news.push({ date: '2026.12.01', title: 'Nueva noticia', tag: 'MUNDIAL' });
@@ -297,6 +309,7 @@
     const c = state.config;
     const payload = {
       clubs: state.clubs,
+      leagues: state.leagues,
       players: state.players,
       matches: state.matches,
       news: state.news,
@@ -314,15 +327,45 @@
     if (error) throw error;
   }
 
+  async function hasCloudSession() {
+    if (!window.MundialAuth || !window.MundialAuth.client) return false;
+    try {
+      const { data } = await window.MundialAuth.client.auth.getSession();
+      return !!(data && data.session);
+    } catch (e) { return false; }
+  }
+
+  function refreshSaveLabel() {
+    const label = $('#admin-save', panel);
+    const status = $('#admin-status', panel);
+    hasCloudSession().then(cloud => {
+      if (!label || !status) return;
+      label.textContent = cloud ? 'GUARDAR Y PUBLICAR →' : 'GUARDAR EN ESTE NAVEGADOR →';
+      status.textContent = cloud
+        ? 'Sesión activa: los cambios serán públicos.'
+        : 'Sin sesión: los cambios quedan solo en este navegador.';
+    });
+  }
+  refreshSaveLabel();
+  window.addEventListener('mundial:auth-ok', refreshSaveLabel);
+
   $('#admin-save', panel).addEventListener('click', async () => {
     const btn = $('#admin-save', panel);
+    const status = $('#admin-status', panel);
     btn.disabled = true;
+    status.textContent = 'Guardando...';
     try {
-      if (window.MundialAuth && window.MundialAuth.isCloud()) await saveCloud();
-      else Store.write(state);
-      location.reload();
+      if (await hasCloudSession()) {
+        await saveCloud();
+        Store.clear();
+        status.textContent = '¡Publicado! Actualizando...';
+      } else {
+        Store.write(state);
+        status.textContent = 'Guardado local. Actualizando...';
+      }
+      setTimeout(() => location.reload(), 450);
     } catch (e) {
-      $('#admin-status', panel).textContent = 'Error al guardar: ' + (e.message || e);
+      status.textContent = 'Error al guardar: ' + (e.message || e);
       btn.disabled = false;
     }
   });

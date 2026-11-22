@@ -1,0 +1,424 @@
+{
+  "clubs": [
+    {
+      "id": "club-01",
+      "name": "Azure Latch Atlas",
+      "color": "#2f5fd1",
+      "logo_url": ""
+    },
+    {
+      "id": "club-02",
+      "name": "Azure Latch Nova",
+      "color": "#7c3aed",
+      "logo_url": ""
+    },
+    {
+      "id": "club-03",
+      "name": "Azure Latch Verge",
+      "color": "#d9851f",
+      "logo_url": ""
+    },
+    {
+      "id": "club-04",
+      "name": "Azure Latch Zeta",
+      "color": "#2563eb",
+      "logo_url": ""
+    },
+    {
+      "id": "club-05",
+      "name": "Azure Latch Arra",
+      "color": "#b91c1c",
+      "logo_url": ""
+    },
+    {
+      "id": "club-06",
+      "name": "Azure Latch Orra",
+      "color": "#16a34a",
+      "logo_url": ""
+    },
+    {
+      "id": "club-07",
+      "name": "Azure Latch Vora",
+      "color": "#0d9488",
+      "logo_url": ""
+    },
+    {
+      "id": "club-08",
+      "name": "Azure Latch Rion",
+      "color": "#db2777",
+      "logo_url": ""
+    },
+    {
+      "id": "club-09",
+      "name": "Azure Latch Touva",
+      "color": "#ca8a04",
+      "logo_url": ""
+    },
+    {
+      "id": "club-10",
+      "name": "Azure Latch Kove",
+      "color": "#4b5563",
+      "logo_url": ""
+    },
+    {
+      "id": "club-11",
+      "name": "Azure Latch Rela",
+      "color": "#1d4ed8",
+      "logo_url": ""
+    },
+    {
+      "id": "club-12",
+      "name": "Azure Latch Onda",
+      "color": "#a855f7",
+      "logo_url": ""
+    },
+    {
+      "id": "club-13",
+      "name": "Azure Latch Jett",
+      "color": "#dc2626",
+      "logo_url": ""
+    },
+    {
+      "id": "club-14",
+      "name": "Azure Latch Sney",
+      "color": "#15803d",
+      "logo_url": ""
+    },
+    {
+      "id": "club-15",
+      "name": "Azure Latch Viam",
+      "color": "#0891b2",
+      "logo_url": ""
+    },
+    {
+      "id": "club-16",
+      "name": "Azure Latch tracts",
+      "color": "#475569",
+      "logo_url": ""
+    }
+  ],
+  "players": [
+    {
+      "id": "pj-01",
+      "name": "Alden Platforms",
+      "club": "club-01",
+      "pos": "Delantero",
+      "goles": 12,
+      "asist": 6,
+      "defensa": 4,
+      "atajadas": 2,
+      "msg": "Nadie me pasa"
+    },
+    {
+      "id": "pj-02",
+      "name": "Nebo del Valle",
+      "club": "club-02",
+      "pos": "Portero",
+      "goles": 0,
+      "asist": 2,
+      "defensa": 9,
+      "atajadas": 41,
+      "msg": "Invisible aquí, todo alto"
+    },
+    {
+      "id": "pj-03",
+      "name": "Rion Little",
+      "club": "club-03",
+      "pos": "Defensa",
+      "goles": 2,
+      "asist": 1,
+      "defensa": 15,
+      "atajadas": 5,
+      "msg": "Aquí pa'voidar"
+    },
+    {
+      "id": "pj-04",
+      "name": "Tova Storm",
+      "club": "club-04",
+      "pos": "Mediocampista",
+      "goles": 4,
+      "asist": 9,
+      "defensa": 8,
+      "atajadas": 3,
+      "msg": "El qué y el cómo"
+    },
+    {
+      "id": "pj-05",
+      "name": "Bel high",
+      "club": "club-05",
+      "pos": "Delantero",
+      "goles": 21,
+      "asist": 3,
+      "defensa": 2,
+      "atajadas": 1,
+      "msg": "Soñé en la copa"
+    },
+    {
+      "id": "pj-06",
+      "name": "TalorAEK",
+      "club": "club-06",
+      "pos": "Delantero",
+      "goles": 10,
+      "asist": 8,
+      "defensa": 3,
+      "atajadas": 1,
+      "msg": "Clásico 10 clásicos"
+    },
+    {
+      "id": "pj-07",
+      "name": "Verie merch",
+      "club": "club-07",
+      "pos": "Mediocampista",
+      "goles": 2,
+      "asist": 12,
+      "defensa": 5,
+      "atajadas": 0,
+      "msg": "Ahí estoy, gas"
+    },
+    {
+      "id": "pj-08",
+      "name": "Jordie",
+      "club": "club-08",
+      "pos": "Defensa",
+      "goles": 0,
+      "asist": 1,
+      "defensa": 11,
+      "atajadas": 2,
+      "msg": "Wiiiiiind"
+    },
+    {
+      "id": "pj-09",
+      "name": "Crea una",
+      "club": "club-09",
+      "pos": "Mediocampista",
+      "goles": 3,
+      "asist": 5,
+      "defensa": 6,
+      "atajadas": 2,
+      "msg": "Me gusta generar"
+    },
+    {
+      "id": "pj-10",
+      "name": "NalaZ",
+      "club": "club-10",
+      "pos": "Defensa",
+      "goles": 1,
+      "asist": 0,
+      "defensa": 14,
+      "atajadas": 6,
+      "msg": "Expandir más"
+    },
+    {
+      "id": "pj-11",
+      "name": "Searr",
+      "club": "club-11",
+      "pos": "Delantero",
+      "goles": 8,
+      "asist": 4,
+      "defensa": 2,
+      "atajadas": 0,
+      "msg": "Sparkle"
+    },
+    {
+      "id": "pj-12",
+      "name": "Fractal",
+      "club": "club-12",
+      "pos": "Delantero",
+      "goles": 6,
+      "asist": 7,
+      "defensa": 2,
+      "atajadas": 1,
+      "msg": "Oberón"
+    },
+    {
+      "id": "pj-13",
+      "name": "D graphics",
+      "club": "club-13",
+      "pos": "Portero",
+      "goles": 0,
+      "asist": 0,
+      "defensa": 12,
+      "atajadas": 25,
+      "msg": "Gunner"
+    },
+    {
+      "id": "pj-14",
+      "name": "Sayge",
+      "club": "club-14",
+      "pos": "Defensa",
+      "goles": 1,
+      "asist": 2,
+      "defensa": 13,
+      "atajadas": 3,
+      "msg": "Mito"
+    },
+    {
+      "id": "pj-15",
+      "name": "Xionite",
+      "club": "club-15",
+      "pos": "Mediocampista",
+      "goles": 2,
+      "asist": 6,
+      "defensa": 5,
+      "atajadas": 2,
+      "msg": "Jefe de la fila 8"
+    },
+    {
+      "id": "pj-16",
+      "name": "Azriel",
+      "club": "club-16",
+      "pos": "Delantero",
+      "goles": 5,
+      "asist": 5,
+      "defensa": 1,
+      "atajadas": 0,
+      "msg": "Against the System"
+    }
+  ],
+  "matches": [
+    {
+      "id": "m1",
+      "stage": "OCTAVOS",
+      "a": 0,
+      "b": 15,
+      "sa": 4,
+      "sb": 1,
+      "status": "FINALIZADO",
+      "date": "2026.11.08",
+      "venue": "ARENA AL · 01"
+    },
+    {
+      "id": "m2",
+      "stage": "OCTAVOS",
+      "a": 1,
+      "b": 14,
+      "sa": 2,
+      "sb": 2,
+      "status": "FINALIZADO",
+      "date": "2026.11.08",
+      "venue": "ARENA AL · 02"
+    },
+    {
+      "id": "m3",
+      "stage": "OCTAVOS",
+      "a": 2,
+      "b": 13,
+      "sa": 3,
+      "sb": 0,
+      "status": "FINALIZADO",
+      "date": "2026.11.09",
+      "venue": "ARENA AL · 03"
+    },
+    {
+      "id": "m4",
+      "stage": "CUARTOS",
+      "a": 4,
+      "b": 11,
+      "sa": 5,
+      "sb": 2,
+      "status": "EN JUEGO",
+      "date": "2026.11.14",
+      "venue": "ARENA AL · 04"
+    },
+    {
+      "id": "m5",
+      "stage": "SEMIFINALES",
+      "a": 0,
+      "b": 2,
+      "sa": 0,
+      "sb": 0,
+      "status": "PROGRAMADO",
+      "date": "2026.11.20",
+      "venue": "ESTADIO CENTRAL"
+    },
+    {
+      "id": "m6",
+      "stage": "FINAL",
+      "a": null,
+      "b": null,
+      "sa": 0,
+      "sb": 0,
+      "status": "POR DEFINIR",
+      "date": "2026.12.06",
+      "venue": "ESTADIO CENTRAL"
+    }
+  ],
+  "news": [
+    {
+      "date": "2026.11.17",
+      "title": "La fase final comienza: ya hay semifinalistas definidos.",
+      "tag": "MUNDIAL"
+    },
+    {
+      "date": "2026.11.14",
+      "title": "Las plantillas de las 8 ligas quedaron confirmadas.",
+      "tag": "LIGAS"
+    },
+    {
+      "date": "2026.11.10",
+      "title": "El sistema de puntos del Mundial, explicado paso a paso.",
+      "tag": "REGLAS"
+    }
+  ],
+  "config": {
+    "eyebrow": "MUNDIAL DE LIGAS · AZURE LATCH",
+    "title": "EL MUNDO<br>NECESITA UN <em>GANADOR.</em>",
+    "tagline": "Las mejores ligas compiten por una sola corona. Cada club, cada jugador y cada resultado construyen la historia del Mundial.",
+    "date": "2026 · ESTRENO MUNDIAL",
+    "marquee": "UNA SOLA CORONA · 8 LIGAS · 16 CLUBES · 5 VS. 5 · UN SOLO CAMPEÓN · ",
+    "socials": [
+      {
+        "label": "DISCORD",
+        "href": "https://discord.gg/azure-latch"
+      },
+      {
+        "label": "INSTAGRAM",
+        "href": "https://instagram.com/azure_latch"
+      },
+      {
+        "label": "X / TWITTER",
+        "href": "https://twitter.com/azure_latch"
+      }
+    ],
+    "colors": {
+      "yellow": "#ffff21",
+      "pink": "#fe4972",
+      "blue": "#5a49e9",
+      "green": "#17e10a"
+    }
+  },
+  "leagues": [
+    {
+      "name": "LIGA 01",
+      "invite": "https://discord.gg/2etfvNDMr"
+    },
+    {
+      "name": "LIGA 02",
+      "invite": "https://discord.gg/prodigyleague"
+    },
+    {
+      "name": "LIGA 03",
+      "invite": "https://discord.gg/ZEdVYxuZn"
+    },
+    {
+      "name": "LIGA 04",
+      "invite": "https://discord.gg/PM6z2vmWK"
+    },
+    {
+      "name": "LIGA 05",
+      "invite": "https://discord.gg/MDtY6wtrv"
+    },
+    {
+      "name": "LIGA 06",
+      "invite": "https://discord.gg/XSjbwYaZT"
+    },
+    {
+      "name": "LIGA 07",
+      "invite": "https://discord.gg/tbdavEYkq"
+    },
+    {
+      "name": "LIGA 08",
+      "invite": ""
+    }
+  ]
+}

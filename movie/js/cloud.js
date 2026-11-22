@@ -110,6 +110,7 @@
     return {
       clubs, players, standings, matches,
       bracket: makeBracket(matches),
+      leagues: s.leagues || (window.MundialData && window.MundialData.leagues) || [],
       news: s.news || [],
       counters: [
         { value: ligas.size || (s.counters && s.counters[0] ? s.counters[0].value : 0), label: 'LIGAS' },
@@ -167,6 +168,7 @@
     return {
       clubs, players, standings, matches,
       bracket: makeBracket(matches),
+      leagues: (window.MundialData && window.MundialData.leagues) || [],
       counters: [
         { value: (ligasView || []).length || new Set(clubs.map(c => c.liga).filter(Boolean)).size, label: 'LIGAS' },
         { value: clubs.length, label: 'CLUBES' },
@@ -213,6 +215,7 @@
         })),
         form: (window.LigaData && window.LigaData.form) || {},
         matches: data.matches,
+        leagues: data.leagues || [],
         news: data.news || window.MundialData.news,
         config: published && published.config
           ? Object.assign({}, published.config, { auth: window.MUNDIAL_ADMIN_AUTH || {} })
