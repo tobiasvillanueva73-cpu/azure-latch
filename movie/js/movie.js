@@ -12,6 +12,13 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const escA = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  document.addEventListener('error', e => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && (t.classList.contains('club-logo') || t.classList.contains('modal-crest'))) {
+      t.outerHTML = `<span>${escA(t.dataset.fallback || 'AL')}</span>`;
+    }
+  }, true);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isSP = () => window.innerWidth < 768;
 
@@ -330,7 +337,9 @@
       <div class="g-nav-group">
         <h3>${g}</h3>
         <ul class="g-nav-list">
-          ${groups[g].map(n => `<li><a href="${n.href}" data-transition data-label="${n.label}"><span class="dot">●</span>${n.label}</a></li>`).join('')}
+          ${groups[g].map(n => n.admin
+            ? `<li><a href="#" data-admin-open><span class="dot">●</span>${n.label}</a></li>`
+            : `<li><a href="${n.href}" data-transition data-label="${n.label}"><span class="dot">●</span>${n.label}</a></li>`).join('')}
         </ul>
       </div>`).join('');
     $('#nav-socials').innerHTML = D.socials.map(s =>
@@ -520,7 +529,7 @@
         return `
           <article class="club-card reveal" data-club="${c.id}" style="--club-color:${c.color}" data-magnetic>
             <span class="pts">VALOR<b>${st.pts}</b></span>
-            <span class="crest">${c.short.slice(0, 2).toUpperCase()}</span>
+            <span class="crest">${c.logo_url ? `<img class="club-logo" src="${escA(c.logo_url)}" data-fallback="${escA(c.short.slice(0, 2).toUpperCase())}" alt="">` : c.short.slice(0, 2).toUpperCase()}</span>
             <span class="seed">${String(c.seed).padStart(2, '0')}</span>
             <h3>${c.short}</h3>
             <p class="meta">CLUB ${String(c.seed).padStart(2, '0')} / 16</p>
@@ -707,6 +716,7 @@
   function openModal(cfg) {
     $('#modal-content').innerHTML = `
       <div class="modal-hero" style="--m-color:${cfg.color || 'var(--blue)'}">
+        ${cfg.logo ? `<img class="modal-crest" src="${escA(cfg.logo)}" data-fallback="AL" alt="">` : ''}
         <span class="kicker">${cfg.kicker || ''}</span>
         <h3>${cfg.title || ''}</h3>
       </div>
@@ -753,6 +763,7 @@
     const roster = D.players.filter(p => p.club === c.id);
     return {
       color: c.color, kicker: `CLUB ${String(c.seed).padStart(2, '0')} / 16`, title: c.short,
+      logo: c.logo_url || '',
       body: `<h4>PLANTILLA (${roster.length} JUGADORES REGISTRADOS)</h4><p>${roster.map(p => p.name).join(' · ') || 'Por confirmar.'}</p>
              <h4>RENDIMIENTO</h4><p>Valor de club calculado con goles, asistencias, acciones defensivas y atajadas.</p>`,
       stats: [{ k: 'VALOR', v: st.pts }, { k: 'GOLES', v: st.goles }, { k: 'ASIST', v: st.asist }, { k: 'ATAJADAS', v: st.ata }]
@@ -894,6 +905,20 @@
     initAnchors();
     observeReveals();
     setTimeout(animateCounters, 500);
+
+    /* Permite que la capa de datos públicos vuelva a pintar la página */
+    window.MundialReload = () => {
+      renderHero();
+      renderClubs();
+      renderFases();
+      renderNews();
+      renderTable();
+      renderMatches();
+      renderPlayers();
+      renderAwards();
+      observeReveals();
+      setTimeout(animateCounters, 60);
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -58,7 +58,8 @@ window.MundialData = {
     { label: "PREMIOS", href: "#premios", group: "COMPETENCIA" },
     { label: "PARTICIPAR", href: "#participar", group: "COMPETENCIA" },
     { label: "REGLAS", href: "#reglas", group: "COMPETENCIA" },
-    { label: "CAMPEÓN", href: "#campeon", group: "COMPETENCIA" }
+    { label: "CAMPEÓN", href: "#campeon", group: "COMPETENCIA" },
+    { label: "ADMINISTRACIÓN", href: "#", group: "COMPETENCIA", admin: true }
   ],
 
   socials: [
@@ -188,6 +189,13 @@ window.MundialData = {
 /* Los datos guardados desde el panel de edición (si existen) sobrescriben los valores por defecto */
 if (window.__savedExtra && typeof window.__savedExtra === 'object') {
   Object.assign(window.MundialData, window.__savedExtra);
+}
+if (window.__savedConfig && typeof window.__savedConfig === 'object') {
+  const c = window.__savedConfig;
+  ['eyebrow', 'title', 'tagline', 'date', 'marquee'].forEach(k => {
+    if (c[k] != null) window.MundialData[k] = c[k];
+  });
+  if (Array.isArray(c.socials) && c.socials.length) window.MundialData.socials = c.socials;
 }
 
 /* Helpers exportados para los módulos de UI */

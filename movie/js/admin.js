@@ -14,17 +14,15 @@
   const uid = prefix => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const KEYMAP = { clubes: 'clubs', jugadores: 'players', partidos: 'matches', noticias: 'news' };
 
-  let state = Store.snapshot();
+  /* Si hay datos públicos cargados, se editan esos; si no, los locales */
+  let state = (!Store.read() && window.MundialCloudData)
+    ? JSON.parse(JSON.stringify(window.MundialCloudData))
+    : Store.snapshot();
+  state.config = Object.assign(Store.snapshot().config || {}, state.config || {});
   let tab = 'clubes';
   let dirty = false;
 
-  /* ── Botón y panel ──────────────────────────────────────────── */
-  const toggle = document.createElement('button');
-  toggle.className = 'admin-toggle';
-  toggle.type = 'button';
-  toggle.innerHTML = '<span>⚙</span> DATOS';
-  document.body.appendChild(toggle);
-
+  /* ── Panel (se abre desde el menú, con autenticación) ──────── */
   const panel = document.createElement('aside');
   panel.className = 'admin-panel';
   panel.setAttribute('aria-hidden', 'true');
@@ -34,7 +32,7 @@
       <button class="admin-close" type="button" aria-label="Cerrar">×</button>
     </header>
     <nav class="admin-tabs" id="admin-tabs">
-      ${[['clubes', 'CLUBES'], ['jugadores', 'JUGADORES'], ['partidos', 'PARTIDOS'], ['noticias', 'NOTICIAS'], ['archivo', 'ARCHIVO']]
+      ${[['clubes', 'CLUBES'], ['jugadores', 'JUGADORES'], ['partidos', 'RESULTADOS'], ['noticias', 'NOTICIAS'], ['config', 'CONFIGURACIÓN'], ['archivo', 'ARCHIVO']]
         .map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === tab ? 'active' : ''}">${l}</button>`).join('')}
     </nav>
     <div class="admin-body" id="admin-body"></div>
@@ -46,13 +44,19 @@
 
   const open = () => { panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false'); };
   const close = () => { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); };
-  toggle.addEventListener('click', open);
+  const requestOpen = () => {
+    if (window.MundialAuth) window.MundialAuth.require(open);
+    else open();
+  };
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-admin-open]')) { e.preventDefault(); requestOpen(); }
+  });
   $('.admin-close', panel).addEventListener('click', close);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
   /* ── Render por pestaña ─────────────────────────────────────── */
   const input = (field, value, extra = '') =>
-    `<input type="text" data-field="${field}" value="${esc(value)}" ${extra}>`;
+    `<input type="text" ${field ? `data-field="${field}"` : ''} value="${esc(value)}" ${extra}>`;
   const numInput = (field, value) =>
     `<input type="number" min="0" data-field="${field}" value="${esc(value)}">`;
   const select = (field, value, options) =>
@@ -73,6 +77,7 @@
             <div class="admin-card-head"><b>CLUB ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
             <label>NOMBRE ${input('name', c.name)}</label>
             <label>COLOR <input type="color" data-field="color" value="${esc(c.color || '#ffff21')}"></label>
+            <label>IMAGEN DEL CLUB (URL) ${input('logo_url', c.logo_url || '', 'placeholder="https://.../escudo.png"')}</label>
           </div>`).join('')}
         <button type="button" class="admin-add" data-add="clubes">+ AGREGAR CLUB</button>`;
     } else if (tab === 'jugadores') {
@@ -125,6 +130,44 @@
             <label>ETIQUETA ${input('tag', n.tag)}</label>
           </div>`).join('')}
         <button type="button" class="admin-add" data-add="noticias">+ AGREGAR NOTICIA</button>`;
+    } else if (tab === 'config') {
+      const c = state.config;
+      body.innerHTML = `
+        <p class="admin-note">Textos, redes sociales, colores y credenciales de acceso.</p>
+        <div class="admin-card">
+          <div class="admin-card-head"><b>TEXTO PRINCIPAL</b></div>
+          <label>ETIQUETA ${input('', c.eyebrow, 'data-config="eyebrow"')}</label>
+          <label>TÍTULO (admite HTML) ${input('', c.title, 'data-config="title"')}</label>
+          <label>DESCRIPCIÓN ${input('', c.tagline, 'data-config="tagline"')}</label>
+          <label>FECHA ${input('', c.date, 'data-config="date"')}</label>
+          <label>BANDAS ${input('', c.marquee, 'data-config="marquee"')}</label>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-head"><b>REDES SOCIALES</b></div>
+          ${(c.socials || []).map((s, i) => `
+            <div class="admin-social" data-social="${i}">
+              <label>NOMBRE ${input('', s.label, 'data-social-field="label"')}</label>
+              <label>LINK ${input('', s.href, 'data-social-field="href"')}</label>
+              <button type="button" class="admin-del" data-del-social="${i}">×</button>
+            </div>`).join('')}
+          <button type="button" class="admin-add" data-add-social>+ AGREGAR RED SOCIAL</button>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-head"><b>COLORES</b></div>
+          <div class="admin-grid4">
+            ${Object.keys(c.colors || {}).map(k => `<label>${k.toUpperCase()}<input type="color" data-color="${k}" value="${esc(c.colors[k])}"></label>`).join('')}
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-head"><b>ACCESO</b></div>
+          <p class="admin-note">El prefijo debe ir al inicio del usuario y la contraseña. El código se usa en la confirmación de Gmail/GitHub.</p>
+          <div class="admin-grid2">
+            <label>PREFIJO ${input('', (c.auth || {}).prefix, 'data-auth="prefix"')}</label>
+            <label>CÓDIGO ${input('', (c.auth || {}).code, 'data-auth="code"')}</label>
+            <label>USUARIO ${input('', (c.auth || {}).user, 'data-auth="user"')}</label>
+            <label>CONTRASEÑA ${input('', (c.auth || {}).pass, 'data-auth="pass"')}</label>
+          </div>
+        </div>`;
     } else {
       body.innerHTML = `
         <p class="admin-note">Exportá una copia o pegá un JSON para restaurarlo. «Restablecer» vuelve a los datos originales.</p>
@@ -172,8 +215,27 @@
     const body = $('#admin-body', panel);
     body.addEventListener('input', e => {
       const el = e.target;
+      if (el.dataset.config) {
+        state.config[el.dataset.config] = el.value; dirty = true; return;
+      }
+      if (el.dataset.color) {
+        state.config.colors[el.dataset.color] = el.value;
+        document.documentElement.style.setProperty('--' + el.dataset.color, el.value);
+        dirty = true; return;
+      }
+      if (el.dataset.auth) {
+        state.config.auth[el.dataset.auth] = el.value;
+        if (window.MUNDIAL_ADMIN_AUTH) window.MUNDIAL_ADMIN_AUTH[el.dataset.auth] = el.value;
+        dirty = true; return;
+      }
+      if (el.dataset.socialField) {
+        const s = el.closest('[data-social]');
+        if (!s) return;
+        state.config.socials[+s.dataset.social][el.dataset.socialField] = el.value;
+        dirty = true; return;
+      }
       const card = el.closest('.admin-card');
-      if (!card || !el.dataset.field) return;
+      if (!card || !card.dataset.kind || !el.dataset.field) return;
       const kind = KEYMAP[card.dataset.kind], idx = +card.dataset.idx;
       let value = el.value;
       if (el.type === 'number') value = Number(value) || 0;
@@ -193,6 +255,16 @@
   });
 
   panel.addEventListener('click', e => {
+    const addSocial = e.target.closest('[data-add-social]');
+    if (addSocial) {
+      state.config.socials.push({ label: 'NUEVA RED', href: 'https://' });
+      dirty = true; render(); return;
+    }
+    const delSocial = e.target.closest('[data-del-social]');
+    if (delSocial) {
+      state.config.socials.splice(+delSocial.dataset.delSocial, 1);
+      dirty = true; render(); return;
+    }
     const add = e.target.closest('[data-add]');
     if (add) {
       const kind = add.dataset.add;
@@ -216,6 +288,15 @@
   $('#admin-save', panel).addEventListener('click', () => {
     Store.write(state);
     location.reload();
+  });
+
+  /* Cuando llegan los datos públicos, cargarlos en el panel */
+  window.addEventListener('mundial:cloud', e => {
+    if (Store.read()) return;
+    const savedConfig = state.config;
+    state = JSON.parse(JSON.stringify(e.detail));
+    state.config = savedConfig || Object.assign(Store.snapshot().config || {}, {});
+    render();
   });
 
   bindFields();
