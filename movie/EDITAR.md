@@ -1,6 +1,11 @@
 # Portal cinematográfico — datos públicos y administración
 
-Todo afecta **solo** a `liga/movie/` (http://127.0.0.1:8899/movie/). Todo lo usado tiene plan **gratuito**.
+> **Modo actual: código fijo (sin OAuth).** Ingreso: `AL-admin` / `AL-mundial2026` → código `AL-2026`.
+> Para que **GUARDAR Y PUBLICAR** escriba en Supabase sin Gmail/GitHub, pegar una vez
+> `supabase-code-setup.sql` en Supabase → SQL Editor → Run. Si no, el panel guarda solo en el navegador.
+> Las ligas participantes se nombran en **ADMINISTRACIÓN → LIGAS → NOMBRE**.
+
+Todo afecta **solo** a `liga/movie/`. Todo lo usado tiene plan **gratuito**.
 
 ## 1. Setup único en Supabase (10 minutos)
 

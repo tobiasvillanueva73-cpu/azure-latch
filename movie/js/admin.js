@@ -46,7 +46,11 @@
     </footer>`;
   document.body.appendChild(panel);
 
-  const open = () => { panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false'); };
+  const open = () => {
+    panel.classList.add('is-open');
+    panel.setAttribute('aria-hidden', 'false');
+    refreshSaveLabel();
+  };
   const close = () => { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); };
   const requestOpen = () => {
     if (window.MundialAuth) window.MundialAuth.require(open);
@@ -284,7 +288,7 @@
     const add = e.target.closest('[data-add]');
     if (add) {
       const kind = add.dataset.add;
-      if (kind === 'clubes') state.clubes.push({ id: uid('club'), name: 'Nuevo club', color: '#ffff21' });
+      if (kind === 'clubes') state.clubs.push({ id: uid('club'), name: 'Nuevo club', color: '#ffff21', logo_url: '' });
       else if (kind === 'ligas') state.leagues.push({ name: 'NUEVA LIGA', invite: '' });
       else if (kind === 'jugadores') state.players.push({ id: uid('pj'), name: 'Nuevo jugador', club: (state.clubs[0] ? state.clubs[0].id : ''), pos: 'Delantero', goles: 0, asist: 0, defensa: 0, atajadas: 0, msg: '' });
       else if (kind === 'partidos') state.matches.push({ id: uid('m'), stage: 'OCTAVOS', a: null, b: null, sa: 0, sb: 0, status: 'PROGRAMADO', date: '2026.12.01', venue: 'ARENA AL' });
@@ -319,32 +323,23 @@
         socials: c.socials, colors: c.colors
       }
     };
-    const { error } = await sb.from('cine_state').upsert({
-      id: 'principal',
-      data: payload,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'id' });
+    const { error } = await sb.rpc('cine_save', {
+      p_secret: window.MundialAuth.code,
+      p_data: payload
+    });
     if (error) throw error;
   }
 
-  async function hasCloudSession() {
-    if (!window.MundialAuth || !window.MundialAuth.client) return false;
-    try {
-      const { data } = await window.MundialAuth.client.auth.getSession();
-      return !!(data && data.session);
-    } catch (e) { return false; }
-  }
+  const cloudReady = () => !!(window.MundialAuth && window.MundialAuth.client && window.MundialAuth.isAuthed());
 
   function refreshSaveLabel() {
     const label = $('#admin-save', panel);
     const status = $('#admin-status', panel);
-    hasCloudSession().then(cloud => {
-      if (!label || !status) return;
-      label.textContent = cloud ? 'GUARDAR Y PUBLICAR →' : 'GUARDAR EN ESTE NAVEGADOR →';
-      status.textContent = cloud
-        ? 'Sesión activa: los cambios serán públicos.'
-        : 'Sin sesión: los cambios quedan solo en este navegador.';
-    });
+    if (!label || !status) return;
+    label.textContent = cloudReady() ? 'GUARDAR Y PUBLICAR →' : 'GUARDAR EN ESTE NAVEGADOR →';
+    status.textContent = cloudReady()
+      ? 'Acceso activo: los cambios serán públicos.'
+      : 'Sin acceso: los cambios quedan solo en este navegador.';
   }
   refreshSaveLabel();
   window.addEventListener('mundial:auth-ok', refreshSaveLabel);
@@ -355,7 +350,7 @@
     btn.disabled = true;
     status.textContent = 'Guardando...';
     try {
-      if (await hasCloudSession()) {
+      if (cloudReady()) {
         await saveCloud();
         Store.clear();
         status.textContent = '¡Publicado! Actualizando...';
