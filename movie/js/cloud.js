@@ -113,7 +113,7 @@
       leagues: s.leagues || (window.MundialData && window.MundialData.leagues) || [],
       news: s.news || [],
       counters: [
-        { value: ligas.size || (s.counters && s.counters[0] ? s.counters[0].value : 0), label: 'LIGAS' },
+        { value: (s.leagues && s.leagues.length) || ligas.size || (s.counters && s.counters[0] ? s.counters[0].value : 0), label: 'LIGAS' },
         { value: clubs.length, label: 'CLUBES' },
         { value: matches.length, label: 'PARTIDOS' },
         { value: players.length, label: 'JUGADORES' }
