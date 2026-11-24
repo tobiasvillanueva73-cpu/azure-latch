@@ -1,10 +1,12 @@
 -- ============================================================
--- MODO CÓDIGO FIJO (sin Gmail / GitHub)
--- Pegar en Supabase → SQL Editor → New query → Run
--- Permite guardar los datos desde la página con un código fijo.
+-- MODO CÓDIGO FIJO — ejecutar en Supabase → SQL Editor → Run
+-- Una sola firma para evitar ambigüedad en PostgREST.
 -- ============================================================
 
-create or replace function public.cine_save(p_secret text, p_data jsonb)
+drop function if exists public.cine_save(text, jsonb);
+drop function if exists public.cine_save(jsonb, text);
+
+create or replace function public.cine_save(p_data jsonb, p_secret text)
 returns boolean
 language plpgsql
 security definer
@@ -25,7 +27,6 @@ begin
 end;
 $$;
 
-grant execute on function public.cine_save(text, jsonb) to anon, authenticated;
+grant execute on function public.cine_save(jsonb, text) to anon, authenticated;
 
--- Si querés cambiar el código, editá 'AL-2026' arriba y también
--- window.MUNDIAL_ADMIN_AUTH.code en js/config.js.
+notify pgrst, 'reload schema';
