@@ -173,18 +173,57 @@ window.MundialData = {
     { date: "2026.11.10", title: "El sistema de puntos del Mundial, explicado paso a paso.", tag: "REGLAS" }
   ],
 
-  /* El reglamento completo todavía no fue confirmado por la organización. */
-  rules: [],
-  rulesNote: {
-    title: "REGLAS EN DEFINICIÓN",
-    text: "Las reglas definitivas del Mundial de Ligas todavía no están publicadas. Esta sección se actualizará cuando la organización confirme el reglamento completo.",
-    draft: [
-      { k: "FORMATO", v: "Eliminación directa" },
-      { k: "PARTIDOS", v: "5 vs. 5" },
-      { k: "LIGAS", v: "Máximo 8" },
-      { k: "CLUBES", v: "16" }
-    ]
-  },
+  /* Reglamento oficial traducido de Azure Latch League (documento AZLL).
+     Las reglas 6v6 son las 5v5 con adiciones; el Mundial se juega 5 vs. 5. */
+  rulesLink: "REGLAMENTO.md",
+  rulesNote: null,
+  rules: [
+    { n: "01", t: "PRIORIDAD DEL ÁRBITRO", d: "El árbitro siempre tiene la última palabra. Si señala una infracción se asume cierta salvo clip en contrario. El fallo de los árbitros superiores es definitivo e inapelable." },
+    { n: "02", t: "DEPORTIVIDAD", d: "No se permite toxicidad verbal ni por texto hacia otro equipo. Se admiten bromas ligeras. Los emotes dentro del juego no cuentan como toxicidad." },
+    { n: "03", t: "CAMBIOS Y SUSTITUCIONES", d: "No se puede cambiar de estilo iniciada la ronda, ni incorporarse tarde. Los scrims pueden empezar 4v5 si ambos equipos lo acuerdan; no se permiten 3v5, 4v4 o menos salvo desconexión." },
+    { n: "04", t: "REGULACIÓN DE ESTILOS", d: "No puede haber dos jugadores con el mismo estilo en un equipo, ni más de 3 estilos defensivos en cancha: Don (maestría), Aiku, Gagamaru, Kunigami y Reo." },
+    { n: "05", t: "DESCANSOS", d: "Hasta 5 minutos de timeout por scrim tras un gol (unidad mínima de 1 minuto) y hasta 7 minutos durante el entretiempo. Son reglas flexibles si ambos equipos lo acuerdan." },
+    { n: "06", t: "CAMBIO DE SERVIDOR", d: "Con problemas de ping se debe cambiar de servidor. Si no es posible y el equipo afectado prueba 3 veces ping de 100+, recibe compensación de Elo sin perder; sin pruebas, pierde Elo." },
+    { n: "07", t: "CANALES DE VOZ", d: "Ambos equipos deben estar completamente presentes en los canales de voz oficiales, con un árbitro, para que el scrim sea oficial. No se permiten canales internos." },
+    { n: "08", t: "FLUJO DEL PARTIDO", d: "Comenzado el scrim no hay pausas salvo timeouts. No respetar la regla puede derivar en pérdida por abandono, salvo acuerdo entre ambos equipos." },
+    { n: "09", t: "CEGAR AL PORTERO", d: "Prohibido usar VFX del tiro para cegar o sacudir la pantalla del portero. Sí se permiten SFX. Tampoco se permite recolorizar VFX con mala fe ni confundir con el mastery Kaiser volley." },
+    { n: "10", t: "PANTALLA NEGRA", d: "No se permite movimiento significativo durante la pantalla negra para reposicionarse: evitar un robo, superar la defensa o ganar terreno, por ejemplo." },
+    { n: "11", t: "ABUSO DE AVATAR", d: "Prohibido ocultar el color del equipo, usar avatares indistinguibles de los compañeros o emotes que finjan habilidades como tiros o contraataques." },
+    { n: "12", t: "CINEMÁTICAS ILEGALES", d: "Usar cinemáticas que no entregan la pelota para cancelar un movimiento de flujo o una cinemática en curso está prohibido." },
+    { n: "13", t: "ABUSO DE BUGS", d: "Usar deliberadamente errores, fallos o mecánicas no previstas se considera abuso de bugs. Puede derivar en ban del juego si se repite." },
+    { n: "14", t: "LIMITACIONES DE REO", d: "No se puede usar Copy para duplicar Defensive Stance o Reflex Tackle de un compañero en cancha. Si afecta el flujo, la pelota pasa al rival." },
+    { n: "15", t: "DESPERTARES", d: "Una vez antes del tiempo extra y una vez después. En 6v6 pueden coincidir dos (tres con Gagamaru), sin dos flujos ofensivos ni dos defensivos simultáneos en el mismo equipo." },
+    { n: "16", t: "AUTOGOL", d: "Prohibido si el equipo va ganando o empatando; permitido si va perdiendo. En tiempo extra se permiten autogoles especiales. Excepciones: 5 Stage Fake Volley y el autogol de Sae." },
+    { n: "17", t: "GRANJA DE FLUJO", d: "Detener el avance para subir la barra de flujo con toques, cabezazos al muro o dribles aéreos abusivos. Se vacía toda la barra y el rival recibe la posesión." },
+    { n: "18", t: "STALLING", d: "Extender la posesión para agotar el reloj sin buscar jugada. 5 segundos sin amenaza en cada 20 reinician el conteo. Solo una acción real de juego lo reinicia." },
+    { n: "19", t: "FALSOS RECLAMOS", d: "Reclamar una detención o infracción sin evidencia. Se sanciona si se repite o si es claramente intencional la primera vez." },
+    { n: "20", t: "SEGURIDAD DEL PORTERO", d: "Prohibido interceptar el pase del portero en las primeras ~3 casillas del área (cualquier movimiento de pase, no solo el lanzamiento). No aplica si salió del área." },
+    { n: "21", t: "FUERA DE JUEGO", d: "Pase desde la mitad propia a un compañero en la mitad rival que no esté marcado. El marcado cubre 2 casillas en semicírculo hacia la portería contraria. Se evalúa al salir la pelota." },
+    { n: "22", t: "GOALTENDING", d: "Prohibido usar movimientos defensivos para detener un tiro a puerta en las áreas señaladas. Se evalúa dónde y cuándo empieza la animación, no la entrada. El pseudogoaltending también es ilegal." },
+    { n: "23", t: "QUÉ ES UN TIRO", d: "Movimiento o habilidad que envía la pelota en una dirección. Según la intención se clasifica como pase o tiro a puerta, aunque falle." },
+    { n: "24", t: "PASE Y QUÍMICO", d: "Pase es todo tiro destinado a un compañero. Un químico es un pase a un compañero para que ejecute el tiro a puerta." },
+    { n: "25", t: "TIRO A PUERTA", d: "Todo tiro destinado a la portería rival para anotar. Se clasifica por intención aunque no entre." },
+    { n: "26", t: "MOVIMIENTO DEFENSIVO", d: "Cualquier habilidad diseñada para defender: detener, desviar, atrapar, redirigir o cancelar un tiro." },
+    { n: "27", t: "PARADA DE TIRO", d: "Detener un tiro con otro tiro voleable es legal y no es goaltending, salvo el Neo Direct Shot de NEL." },
+    { n: "28", t: "PORTERO Y GOALTEND", d: "El portero no puede abusar de su hitbox con defensivas dentro del arco. Si sale del área, se puede hacer goaltending en todo el mapa excepto el área física del arco." },
+    { n: "29", t: "LISTA DE GOALTEND", d: "Nagi Trick, Slide Pass, Side Trap, Defensive Stance, Horrific Intercept, Zombie Walk, Reflex Tackle, Venom Trap, Diving Header, Scorpion Kick, Monster Leap, Justice Header, Neo Direct Shot, entre otros." },
+    { n: "30", t: "ELO", d: "Se usa la fórmula original de Arpad Elo: E es el puntaje esperado, R y Ropp los Elo de ambos equipos, S vale 1 si gana y 0 si pierde, y K(R) es el factor de ajuste." },
+    { n: "31", t: "CASTIGO: ÁRBITRO", d: "Desobediencia menor: sustitución forzada. Moderada: gol libre o victoria para el rival. Grave: ban temporal de scrims." },
+    { n: "32", t: "CASTIGO: TOXICIDAD", d: "Infracción leve o moderada: acciones moderadoras y posible sustitución. Grave: medidas moderadoras y ban de scrims." },
+    { n: "33", t: "CASTIGO: CEGAR Y CINEMÁTICAS", d: "Cegar con VFX, abusar de la pantalla negra o usar cinemáticas de forma ilegal: posesión para el rival y devolución del movimiento desperdiciado." },
+    { n: "34", t: "CASTIGO: DESPERTAR Y GRANJA", d: "Despertar ilegal: se cancela y el rival recibe la posesión. Granja de flujo: se vacía toda la barra y el rival recibe la posesión." },
+    { n: "35", t: "CASTIGO: STALLING", d: "Posesión para el rival y se añade al reloj el tiempo perdido. En los últimos 40 segundos se compensa el triple; si se repite, el partido se anula." },
+    { n: "36", t: "CASTIGOS VARIOS", d: "Seguridad del portero y falsos reclamos: posesión para el rival. Offside: tiro libre indirecto desde donde se recibió el pase." },
+    { n: "37", t: "CASTIGO: GOALTENDING", d: "Tiro libre directo desde donde se realizó el tiro. Si la infracción deriva en gol, se anula. En tiempo extra se juega una ronda extra con posesión para el rival." },
+    { n: "38", t: "TIROS LIBRES", d: "Directo por goaltend, indirecto por offside. El portero debe estar sobre la línea y solo puede lanzarse hacia los lados; puede moverse cuando la pelota deja los pies del tirador." },
+    { n: "39", t: "SEÑAL DEL TIRO LIBRE", d: "El portero silba que está listo y el tirador confirma dentro de los 2 segundos; luego tiene 2 segundos para iniciar el tiro. También pueden acordar otra señal con el árbitro." },
+    { n: "40", t: "FLUJO EN TIROS LIBRES", d: "El portero puede usar habilidades de flujo para atajar (no solo Gagamaru) y el tirador puede usar un tiro de flujo." },
+    { n: "41", t: "POSICIÓN DEL TIRO LIBRE", d: "Si la infracción es dentro del área penal, el tiro libre se ejecuta desde cualquier posición salvo el área. Si se ejecuta desde posición incorrecta, se anula." },
+    { n: "42", t: "MOVIMIENTOS PERMITIDOS", d: "Multi-toque como Pivot Shot o Windmill está permitido salvo que sea exclusivo de Ultimate. Elevar el balón para activar movimientos está prohibido. Mach Cut-in de Chigiri no vale en tiros libres." },
+    { n: "43", t: "DIRECTO E INDIRECTO", d: "El directo no obliga a tirar: se puede pasar. El indirecto no otorga posesión: no se puede driblar desde él. El indirecto se intercepta recién tras pasar 1 casilla." },
+    { n: "44", t: "REPETIR TIRO LIBRE", d: "Si un defensor comete goaltend ilegal por accidente, se repite. Si se repite en el mismo partido, queda sustituido el resto del scrim. Si el portero demora, se otorga gol libre." },
+    { n: "45", t: "NOTAS FINALES", d: "Todo jugador acepta estas reglas al participar. Lo no prohibido se evalúa con sentido común. Dudas a @capybread en Discord." }
+  ],
 
   intro: {
     lead: "2026. Una sola corona. Dieciséis clubes.",

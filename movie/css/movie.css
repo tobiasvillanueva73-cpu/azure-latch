@@ -677,7 +677,10 @@ button { cursor: pointer; }
 }
 .award-grid article:hover { border-color: var(--yellow); transform: translateY(-6px); }
 .award-grid article > span { font-size: 9px; letter-spacing: 3px; color: var(--yellow); font-weight: 800; }
-.award-grid article h3 { margin: 10px 0 6px; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 30px; line-height: 1; }
+.award-grid article h3 {
+  margin: 10px 0 6px; font-family: var(--display); font-style: italic; font-weight: 800;
+  font-size: 22px; line-height: 1; overflow-wrap: break-word; word-break: normal;
+}
 .award-grid article p { margin: 0; color: var(--muted); font-size: 12px; }
 .award-grid article b { display: block; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--yellow); }
 .award-grid article b.winner { font-family: var(--display); font-style: italic; font-size: 22px; }

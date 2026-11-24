@@ -714,7 +714,8 @@
         </article>`;
       $('#rules-pending').addEventListener('click', () => openRule(-1));
     } else {
-      $('#rules-hint').innerHTML = '<b>8 LIGAS. 16 CLUBES. 5 VS. 5. UN SOLO CAMPEÓN.</b>';
+      $('#rules-hint').innerHTML = '<b>8 LIGAS. 16 CLUBES. 5 VS. 5. UN SOLO CAMPEÓN.</b> Reglamento oficial traducido del documento AZLL. ' +
+        (D.rulesLink ? `<a href="${escA(D.rulesLink)}" target="_blank" rel="noopener">VER REGLAMENTO COMPLETO ↗</a>` : '');
       $('#rules-grid').innerHTML = D.rules.map(r => `
         <article class="reveal" data-rule="${+r.n - 1}" data-magnetic>
           <span>REGLA ${r.n}</span><h3>${r.t}</h3><p>${r.d}</p>

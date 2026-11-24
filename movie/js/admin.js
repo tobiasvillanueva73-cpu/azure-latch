@@ -360,7 +360,10 @@
       }
       setTimeout(() => location.reload(), 450);
     } catch (e) {
-      status.textContent = 'Error al guardar: ' + (e.message || e);
+      const msg = String(e.message || e);
+      status.textContent = (msg.indexOf('PGRST202') >= 0 || msg.indexOf('Could not find the function') >= 0)
+        ? 'Falta ejecutar supabase-code-setup.sql en Supabase → SQL Editor.'
+        : 'Error al guardar: ' + msg;
       btn.disabled = false;
     }
   });
