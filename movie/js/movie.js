@@ -446,7 +446,7 @@
       { c: 'yellow', t: D.marquee, dir: -1, speed: .06 },
       { c: 'pink', t: D.marquee, dir: 1, speed: .05 },
       { c: 'blue', t: 'EL MUNDO NECESITA UN GANADOR · ', dir: -1, speed: .045 },
-      { c: 'green', t: '5 VS. 5 · PIERDES, QUEDAS FUERA · ', dir: 1, speed: .055 }
+      { c: 'green', t: '5 VS 5 · PIERDES, QUEDAS FUERA · ', dir: 1, speed: .055 }
     ];
     wrap.innerHTML = colors.map((b, i) => `
       <div class="band band--${'abcd'[i]}" data-dir="${b.dir}" data-speed="${b.speed}">
@@ -510,7 +510,7 @@
   /* ───────────────────────── Formato ─────────────────────────── */
   function renderFormat() {
     $('#format-chips').innerHTML = D.format.chips.map(c =>
-      `<span><b>${(c.match(/^\d+/) || [''])[0]}</b> ${c.replace(/^\d+\s*/, '')}</span>`).join('');
+      `<span>${c.replace(/\d+/g, '<b>$&</b>')}</span>`).join('');
     $('#format-steps').innerHTML = D.format.steps.map(s => `
       <li class="step reveal">
         <span class="step-n">${s.n}</span>
@@ -714,7 +714,7 @@
         </article>`;
       $('#rules-pending').addEventListener('click', () => openRule(-1));
     } else {
-      $('#rules-hint').innerHTML = '<b>8 LIGAS. 16 CLUBES. 5 VS. 5. UN SOLO CAMPEÓN.</b> Reglamento oficial traducido del documento AZLL. ' +
+      $('#rules-hint').innerHTML = '<b>8 LIGAS. 16 CLUBES. 5 VS 5. UN SOLO CAMPEÓN.</b> Reglamento oficial traducido del documento AZLL. ' +
         (D.rulesLink ? `<a href="${escA(D.rulesLink)}" target="_blank" rel="noopener">VER REGLAMENTO COMPLETO ↗</a>` : '');
       $('#rules-grid').innerHTML = D.rules.map(r => `
         <article class="reveal" data-rule="${+r.n - 1}" data-magnetic>

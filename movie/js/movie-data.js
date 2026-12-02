@@ -117,11 +117,11 @@ window.MundialData = {
   ],
 
   format: {
-    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "5 VS. 5", "15 JUGADORES MÁX."],
+    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "5 VS 5", "15 JUGADORES MÁX."],
     steps: [
       { n: "1", t: "INSCRIPCIÓN", d: "Las ligas con al menos 200 miembros en su servidor de Discord envían su invitación en la sección Participar." },
       { n: "2", t: "PREPARACIÓN · 2 SEMANAS", d: "Cada liga elige a sus mejores jugadores, organiza sus 2 equipos, elige capitanes y confirma las plantillas." },
-      { n: "3", t: "OCTAVOS DE FINAL", d: "Los 16 clubes se enfrentan en partidos de 5 vs. 5. Quien pierde queda eliminado." },
+      { n: "3", t: "OCTAVOS DE FINAL", d: "Los 16 clubes se enfrentan en partidos de 5 vs 5. Quien pierde queda eliminado." },
       { n: "4", t: "CUARTOS DE FINAL", d: "Quedan 8 clubes." },
       { n: "5", t: "SEMIFINALES", d: "Quedan 4 clubes." },
       { n: "6", t: "FINAL", d: "Dos clubes, un solo campeón." }
@@ -174,7 +174,7 @@ window.MundialData = {
   ],
 
   /* Reglamento oficial traducido de Azure Latch League (documento AZLL).
-     Las reglas 6v6 son las 5v5 con adiciones; el Mundial se juega 5 vs. 5. */
+     Las reglas 6v6 son las 5v5 con adiciones; el Mundial se juega 5 vs 5. */
   rulesLink: "REGLAMENTO.md",
   rulesNote: null,
   rules: [
@@ -234,7 +234,7 @@ window.MundialData = {
     ]
   },
 
-  marquee: "UNA SOLA CORONA · 8 LIGAS · 16 CLUBES · 5 VS. 5 · UN SOLO CAMPEÓN · "
+  marquee: "UNA SOLA CORONA · 8 LIGAS · 16 CLUBES · 5 VS 5 · UN SOLO CAMPEÓN · "
 };
 
 /* Los datos guardados desde el panel de edición (si existen) sobrescriben los valores por defecto */

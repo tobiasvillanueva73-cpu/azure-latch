@@ -3,7 +3,7 @@
 **Traducción al español del documento original** *"Azure Latch League: In-Depth 6v6 Scrim Rules"*
 Última actualización del original: 29/09/2026 · Copyright © 2026 Azure Latch League.
 
-> Nota para el Mundial: el documento original define reglas de **6v6**, pero establece expresamente que *"las reglas 6v6 representan las reglas 5v5 con algunas adiciones de flujo y estilo"*. El Mundial se juega **5 vs. 5**, por lo que se aplican las reglas base; las adiciones de 6v6 (doble despertar simultáneo, etc.) se respetan solo como referencia.
+> Nota para el Mundial: el documento original define reglas de **6v6**, pero establece expresamente que *"las reglas 6v6 representan las reglas 5v5 con algunas adiciones de flujo y estilo"*. El Mundial se juega **5 vs 5**, por lo que se aplican las reglas base; las adiciones de 6v6 (doble despertar simultáneo, etc.) se respetan solo como referencia.
 
 ## Índice
 1. Reglas generales

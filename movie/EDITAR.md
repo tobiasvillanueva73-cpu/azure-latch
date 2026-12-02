@@ -91,7 +91,7 @@ Orden de carga: supabase-js → `data.js` → `config.js` → `store.js` → `mo
 
 ## 6. Reglamento
 
-Sigue en **REGLAS EN DEFINICIÓN** (5 vs. 5, máx. 8 ligas, 16 clubes, eliminación directa). Cuando esté listo, en `js/movie-data.js`:
+Sigue en **REGLAS EN DEFINICIÓN** (5 vs 5, máx. 8 ligas, 16 clubes, eliminación directa). Cuando esté listo, en `js/movie-data.js`:
 
 ```js
 rules: [
