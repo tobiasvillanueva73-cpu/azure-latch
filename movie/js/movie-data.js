@@ -117,7 +117,7 @@ window.MundialData = {
   ],
 
   format: {
-    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "5 VS. 5", "11 JUGADORES MÁX."],
+    chips: ["8 LIGAS", "2 CLUBES POR LIGA", "16 CLUBES", "5 VS. 5", "15 JUGADORES MÁX."],
     steps: [
       { n: "1", t: "INSCRIPCIÓN", d: "Las ligas con al menos 200 miembros en su servidor de Discord envían su invitación en la sección Participar." },
       { n: "2", t: "PREPARACIÓN · 2 SEMANAS", d: "Cada liga elige a sus mejores jugadores, organiza sus 2 equipos, elige capitanes y confirma las plantillas." },
@@ -229,7 +229,7 @@ window.MundialData = {
     lead: "2026. Una sola corona. Dieciséis clubes.",
     cols: [
       "Ocho ligas. Dieciséis clubes. Cinco contra cinco. Un solo campeón. El Mundial de Ligas reúne a las mejores comunidades de Azure Latch en un torneo donde cada gol, cada asistencia y cada atajada construyen la historia.",
-      "Los capitanes lideran plantillas de hasta once jugadores. La preparación dura dos semanas y después no hay vuelta atrás: quien pierde, queda fuera.",
+      "Los capitanes lideran plantillas de hasta quince jugadores. La preparación dura dos semanas y después no hay vuelta atrás: quien pierde, queda fuera.",
       "El recorrido termina en una final única. Dos clubes, noventa minutos y un nombre grabado para siempre en la cima del Mundial."
     ]
   },
