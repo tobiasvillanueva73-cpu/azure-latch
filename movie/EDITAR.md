@@ -36,7 +36,7 @@ Para salir: **SALIR** en el panel.
 
 ## 3. Pestañas del panel
 
-- **CLUBES**: nombre, color e imagen (URL). La imagen aparece en la tarjeta y en el detalle; si falla, vuelve a las iniciales.
+- **CLUBES**: nombre, liga a la que pertenece, color e imagen (URL). La liga se elige desde la lista de ligas y se muestra en el detalle del club. La imagen aparece en la tarjeta y en el detalle; si falla, vuelve a las iniciales.
 - **JUGADORES**: nombre, club, posición, goles, asistencias, defensivas, atajadas y frase.
 - **RESULTADOS**: fase, clubes, goles, estado, fecha y sede.
 - **NOTICIAS**: fecha, título y etiqueta.

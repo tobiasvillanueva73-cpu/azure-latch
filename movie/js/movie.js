@@ -779,7 +779,8 @@
     return {
       color: c.color, kicker: `CLUB ${String(c.seed).padStart(2, '0')} / 16`, title: c.short,
       logo: c.logo_url || '',
-      body: `<h4>PLANTILLA (${roster.length} JUGADORES REGISTRADOS)</h4><p>${roster.map(p => p.name).join(' · ') || 'Por confirmar.'}</p>
+      body: `<h4>LIGA</h4><p>${c.liga ? escA(c.liga) : 'Sin liga asignada.'}</p>
+             <h4>PLANTILLA (${roster.length} JUGADORES REGISTRADOS)</h4><p>${roster.map(p => p.name).join(' · ') || 'Por confirmar.'}</p>
              <h4>RENDIMIENTO</h4><p>Valor de club calculado con goles, asistencias, acciones defensivas y atajadas.</p>`,
       stats: [{ k: 'VALOR', v: st.pts }, { k: 'GOLES', v: st.goles }, { k: 'ASIST', v: st.asist }, { k: 'ATAJADAS', v: st.ata }]
     };

@@ -78,7 +78,8 @@
       id: c.id, name: c.name,
       short: c.short || String(c.name).replace('Azure Latch ', ''),
       color: c.color || palette[i % palette.length],
-      logo_url: c.logo_url || '', seed: c.seed || i + 1, pts: 0
+      logo_url: c.logo_url || '', seed: c.seed || i + 1, pts: 0,
+      liga: c.liga || ''
     }));
     const byId = {};
     clubs.forEach(c => { byId[c.id] = c; });
@@ -207,7 +208,7 @@
       last = fingerprint;
 
       window.MundialCloudData = {
-        clubs: data.clubs.map(c => ({ id: c.id, name: c.name, color: c.color, logo_url: c.logo_url || '' })),
+        clubs: data.clubs.map(c => ({ id: c.id, name: c.name, color: c.color, logo_url: c.logo_url || '', liga: c.liga || '' })),
         players: data.players.map(p => ({
           id: p.id, name: p.name, club: p.club, pos: p.pos,
           goles: p.goles, asist: p.asist, defensa: p.defensa,

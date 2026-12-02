@@ -74,6 +74,11 @@
       `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 
   const clubOptions = () => state.clubs.map((c, i) => [i, c.name]);
+  const leagueOptions = current => {
+    const names = state.leagues.map(l => l.name).filter(Boolean);
+    const extra = current && !names.includes(current) ? [[current, current + ' (sin liga actual)']] : [];
+    return [['', 'SIN LIGA'], ...state.leagues.map(l => [l.name, l.name || 'LIGA SIN NOMBRE']), ...extra];
+  };
   const posOptions = [['Delantero', 'Delantero'], ['Mediocampista', 'Mediocampista'], ['Defensa', 'Defensa'], ['Portero', 'Portero']];
   const statusOptions = ['FINALIZADO', 'EN JUEGO', 'PROGRAMADO', 'POR DEFINIR'].map(x => [x, x]);
 
@@ -81,11 +86,12 @@
     const body = $('#admin-body', panel);
     if (tab === 'clubes') {
       body.innerHTML = `
-        <p class="admin-note">Editá nombre y color. El «VALOR» se calcula con los jugadores.</p>
+        <p class="admin-note">Editá nombre, liga y color. El «VALOR» se calcula con los jugadores.</p>
         ${state.clubs.map((c, i) => `
           <div class="admin-card" data-kind="clubes" data-idx="${i}">
             <div class="admin-card-head"><b>CLUB ${String(i + 1).padStart(2, '0')}</b><button type="button" class="admin-del">×</button></div>
             <label>NOMBRE ${input('name', c.name)}</label>
+            <label>LIGA ${select('liga', c.liga || '', leagueOptions(c.liga))}</label>
             <label>COLOR <input type="color" data-field="color" value="${esc(c.color || '#ffff21')}"></label>
             <label>IMAGEN DEL CLUB (URL) ${input('logo_url', c.logo_url || '', 'placeholder="https://.../escudo.png"')}</label>
           </div>`).join('')}
@@ -260,6 +266,11 @@
       let value = el.value;
       if (el.type === 'number') value = Number(value) || 0;
       if (['a', 'b'].includes(el.dataset.field)) value = value === '' ? null : Number(value);
+      /* Si cambia el nombre de una liga, actualizar los clubes que la tenían asignada */
+      if (kind === 'leagues' && el.dataset.field === 'name') {
+        const oldName = state.leagues[idx].name;
+        if (oldName !== value) state.clubs.forEach(c => { if (c.liga === oldName) c.liga = value; });
+      }
       state[kind][idx][el.dataset.field] = value;
       dirty = true;
     });
@@ -288,7 +299,7 @@
     const add = e.target.closest('[data-add]');
     if (add) {
       const kind = add.dataset.add;
-      if (kind === 'clubes') state.clubs.push({ id: uid('club'), name: 'Nuevo club', color: '#ffff21', logo_url: '' });
+      if (kind === 'clubes') state.clubs.push({ id: uid('club'), name: 'Nuevo club', liga: '', color: '#ffff21', logo_url: '' });
       else if (kind === 'ligas') state.leagues.push({ name: 'NUEVA LIGA', invite: '' });
       else if (kind === 'jugadores') state.players.push({ id: uid('pj'), name: 'Nuevo jugador', club: (state.clubs[0] ? state.clubs[0].id : ''), pos: 'Delantero', goles: 0, asist: 0, defensa: 0, atajadas: 0, msg: '' });
       else if (kind === 'partidos') state.matches.push({ id: uid('m'), stage: 'OCTAVOS', a: null, b: null, sa: 0, sb: 0, status: 'PROGRAMADO', date: '2026.12.01', venue: 'ARENA AL' });
