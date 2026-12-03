@@ -581,19 +581,54 @@
       </article>`).join('');
     $$('#ep-grid .ep-card').forEach(el => el.addEventListener('click', () => openEpisode(+el.dataset.ep)));
 
-    $('#bracket').innerHTML = D.bracket.map(r => `
-      <div class="bk-round">
-        <h3>${r.round}</h3>
-        <div class="bk-list">
-          ${r.pairs.map(([a, b]) => {
-            const ca = D.clubs[a], cb = D.clubs[b];
-            return `<div class="bk-match">
-              <div class="bk-team ${ca ? 'win' : 'tbd'}"><span>${ca ? ca.short : 'POR DEFINIR'}</span><b>${ca ? String(ca.seed).padStart(2, '0') : '—'}</b></div>
-              <div class="bk-team ${cb ? '' : 'tbd'}"><span>${cb ? cb.short : 'POR DEFINIR'}</span><b>${cb ? String(cb.seed).padStart(2, '0') : '—'}</b></div>
-            </div>`;
-          }).join('')}
+    const clubTeam = idx => {
+      const c = idx == null ? null : D.clubs[idx];
+      return c
+        ? `<div class="bk-team"><i class="club-dot" style="--c:${escA(c.color || 'var(--yellow)')}"></i><span>${escA(c.short)}</span><b>${String(c.seed).padStart(2, '0')}</b></div>`
+        : `<div class="bk-team tbd"><i class="club-dot"></i><span>POR DEFINIR</span><b>—</b></div>`;
+    };
+    const bkMatch = pair => `<div class="bk-match">${clubTeam(pair[0])}${clubTeam(pair[1])}</div>`;
+    const bkCol = (title, pairs, mod) => `
+      <div class="bk-col bk-col--${mod}">
+        <span class="bk-col-title">${title}</span>
+        <div class="bk-col-body">${pairs.map(bkMatch).join('')}</div>
+      </div>`;
+    const rawRounds = D.bracket || [];
+    const hasRealPair = rawRounds.some(r => (r.pairs || []).some(p => p && (p[0] != null || p[1] != null)));
+    const rounds = hasRealPair ? rawRounds : (() => {
+      const seedAt = i => (i < D.clubs.length ? i : null);
+      const r16 = [[0, 15], [7, 8], [4, 11], [3, 12], [1, 14], [6, 9], [5, 10], [2, 13]]
+        .map(p => [seedAt(p[0]), seedAt(p[1])]);
+      const empty = n => Array.from({ length: n }, () => [null, null]);
+      return [
+        { round: 'OCTAVOS', pairs: r16 },
+        { round: 'CUARTOS', pairs: empty(4) },
+        { round: 'SEMIFINALES', pairs: empty(2) },
+        { round: 'FINAL', pairs: empty(1) }
+      ];
+    })();
+    const pairsOf = i => (rounds[i] && rounds[i].pairs) || [];
+    const left = [
+      bkCol('OCTAVOS', pairsOf(0).slice(0, 4), 'r16'),
+      bkCol('CUARTOS', pairsOf(1).slice(0, 2), 'qf'),
+      bkCol('SEMIFINAL', pairsOf(2).slice(0, 1), 'sf')
+    ].join('');
+    const right = [
+      bkCol('SEMIFINAL', pairsOf(2).slice(1), 'sf'),
+      bkCol('CUARTOS', pairsOf(1).slice(2), 'qf'),
+      bkCol('OCTAVOS', pairsOf(0).slice(4), 'r16')
+    ].join('');
+    const finalPair = pairsOf(3)[0] || [null, null];
+    $('#bracket').innerHTML = `
+      <div class="bracket-stage">
+        <div class="bk-side bk-side--left">${left}</div>
+        <div class="bk-center">
+          <span class="bk-col-title">FINAL</span>
+          <div class="bk-final-card">${bkMatch(finalPair)}</div>
+          <span class="bk-final-note">UN SOLO CAMPEÓN</span>
         </div>
-      </div>`).join('');
+        <div class="bk-side bk-side--right">${right}</div>
+      </div>`;
   }
 
   /* ───────────────────────── Noticias ────────────────────────── */
