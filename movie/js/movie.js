@@ -585,7 +585,7 @@
       const c = idx == null ? null : D.clubs[idx];
       return c
         ? `<div class="bk-team"><i class="club-dot" style="--c:${escA(c.color || 'var(--yellow)')}"></i><span>${escA(c.short)}</span><b>${String(c.seed).padStart(2, '0')}</b></div>`
-        : `<div class="bk-team tbd"><i class="club-dot"></i><span>POR DEFINIR</span><b>—</b></div>`;
+        : `<div class="bk-team tbd"><i class="club-dot"></i><span>POR DEF.</span></div>`;
     };
     const bkMatch = pair => `<div class="bk-match">${clubTeam(pair[0])}${clubTeam(pair[1])}</div>`;
     const bkCol = (title, pairs, mod) => `
@@ -629,6 +629,18 @@
         </div>
         <div class="bk-side bk-side--right">${right}</div>
       </div>`;
+
+    /* En pantallas angostas el cuadro se desliza: arrancamos centrados en la final. */
+    const bracketEl = $('#bracket');
+    const centerBracket = () => {
+      const max = bracketEl.scrollWidth - bracketEl.clientWidth;
+      bracketEl.scrollLeft = max > 0 ? max / 2 : 0;
+    };
+    requestAnimationFrame(centerBracket);
+    if (!bracketEl.dataset.centerBound) {
+      bracketEl.dataset.centerBound = '1';
+      window.addEventListener('resize', () => requestAnimationFrame(centerBracket));
+    }
   }
 
   /* ───────────────────────── Noticias ────────────────────────── */
